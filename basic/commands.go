@@ -283,3 +283,5 @@ func (p *parser) systemStmt() {
 		panic(endSignal{})
 	})
 }
+
+func init() { statements["SYSTEM"] = (*parser).systemStmt }
