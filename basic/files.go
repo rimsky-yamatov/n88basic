@@ -2,6 +2,7 @@ package basic
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -192,6 +193,15 @@ func (p *parser) closeStmt() {
 }
 
 func init() { statements["CLOSE"] = (*parser).closeStmt }
+
+// Save writes the program as UTF-8 text.
+func (m *Machine) Save(name string) error {
+	var b strings.Builder
+	for _, n := range m.lineNumbers() {
+		fmt.Fprintf(&b, "%d %s\n", n, m.prog[n])
+	}
+	return os.WriteFile(fileName(name, ".bas"), []byte(b.String()), 0o644)
+}
 
 func (m *Machine) readProgram(name string) (map[int]string, error) {
 	b, err := os.ReadFile(fileName(name, ".bas"))
