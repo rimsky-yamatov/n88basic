@@ -1,5 +1,9 @@
 package basic
 
+import (
+	"strings"
+)
+
 // inkey returns a pending keystroke as a string without waiting.
 func (m *Machine) inkey() string {
 	select {
@@ -46,4 +50,57 @@ func (m *Machine) waitKey() Key {
 			return Key{R: r}
 		}
 	}
+}
+
+// editKey applies a keystroke to the screen editor. It reports true on Enter.
+func (m *Machine) editKey(k Key) bool {
+	s := m.Screen
+	switch k.Code {
+	case 0:
+		if m.insert {
+			s.insertBlank()
+		}
+		s.Print(string(k.R))
+	case KeyEnter:
+		m.insert = false
+		return true
+	case KeyBackspace:
+		if x, y := s.Cursor(); x > 0 || y > 0 {
+			s.moveCursor(-1, 0)
+			s.deleteAt()
+		}
+	case KeyDelete:
+		s.deleteAt()
+	case KeyInsert:
+		m.insert = !m.insert
+	case KeyLeft:
+		s.moveCursor(-1, 0)
+	case KeyRight:
+		s.moveCursor(1, 0)
+	case KeyUp:
+		s.moveCursor(0, -1)
+	case KeyDown:
+		s.moveCursor(0, 1)
+	case KeyHome:
+		s.Locate(0, 0)
+	case KeyClear:
+		s.ClearText()
+	case KeyEnd:
+		x, y := s.Cursor()
+		s.Locate(textWidth(s.RowText(y)), y)
+		_ = x
+	case KeyTab:
+		x, _ := s.Cursor()
+		s.Print(strings.Repeat(" ", 8-x%8))
+	default:
+		if k.Code >= KeyF1 && k.Code < KeyF1+10 {
+			for _, r := range s.keys[k.Code-KeyF1] {
+				if r == '\r' {
+					return true
+				}
+				s.Print(string(r))
+			}
+		}
+	}
+	return false
 }
