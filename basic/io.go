@@ -109,3 +109,5 @@ func (p *parser) printStmt() {
 	}
 	p.printTo(m.screenWriter)
 }
+
+func init() { statements["PRINT"] = (*parser).printStmt }
