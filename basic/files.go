@@ -79,6 +79,31 @@ func (m *Machine) closeAll() {
 	}
 }
 
+func (m *Machine) open(name, mode string, n int) {
+	if n < 1 || n > 15 {
+		fail(52)
+	}
+	if m.files[n] != nil {
+		fail(55)
+	}
+	f := &file{}
+	name = fileName(name, "")
+	if mode == "INPUT" {
+		b, err := os.ReadFile(name)
+		fsFail(err)
+		f.data = []rune(string(b))
+	} else {
+		flags := os.O_CREATE | os.O_WRONLY | os.O_TRUNC
+		if mode == "APPEND" {
+			flags = os.O_CREATE | os.O_WRONLY | os.O_APPEND
+		}
+		w, err := os.OpenFile(name, flags, 0o644)
+		fsFail(err)
+		f.w = w
+	}
+	m.files[n] = f
+}
+
 func (m *Machine) readProgram(name string) (map[int]string, error) {
 	b, err := os.ReadFile(fileName(name, ".bas"))
 	if errors.Is(err, fs.ErrNotExist) {
