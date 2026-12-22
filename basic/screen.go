@@ -40,6 +40,13 @@ type Screen struct {
 	cursorOn bool
 }
 
+// NewScreen returns a screen in the power-on state.
+func NewScreen() *Screen {
+	s := &Screen{}
+	s.Reset()
+	return s
+}
+
 // Reset restores the power-on state.
 func (s *Screen) Reset() {
 	s.mu.Lock()
