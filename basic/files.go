@@ -46,6 +46,25 @@ func (m *Machine) file(n int) *file {
 	return f
 }
 
+func (f *file) writer() writer {
+	if f.w == nil {
+		fail(54)
+	}
+	return writer{
+		write: func(s string) {
+			_, err := f.w.WriteString(s)
+			fsFail(err)
+			if i := strings.LastIndexByte(s, '\n'); i >= 0 {
+				f.col = textWidth(s[i+1:])
+			} else {
+				f.col += textWidth(s)
+			}
+		},
+		column: func() int { return f.col },
+		width:  func() int { return 255 },
+	}
+}
+
 func (f *file) eof() bool { return f.pos >= len(f.data) }
 
 func (f *file) size() int { return len(string(f.data)) }
