@@ -94,3 +94,13 @@ func (p *parser) playStmt() {
 }
 
 func init() { statements["PLAY"] = (*parser).playStmt }
+
+func (p *parser) beepStmt() {
+	m := p.m
+	e := p.optional()
+	p.emit(func() {
+		if evalOr(e, 1) != 0 {
+			m.sound([]Note{{880, 0.15}})
+		}
+	})
+}
