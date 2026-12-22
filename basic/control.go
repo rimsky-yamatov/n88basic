@@ -561,3 +561,16 @@ func init() { statements["DEFSNG"] = func(p *parser) { p.defTypes('!') } }
 func init() { statements["DEFDBL"] = func(p *parser) { p.defTypes('#') } }
 
 func init() { statements["DEFSTR"] = func(p *parser) { p.defTypes('$') } }
+
+func (p *parser) optionStmt() {
+	m := p.m
+	p.expect("BASE")
+	e := p.expression()
+	p.emit(func() {
+		n := e().int()
+		if n != 0 && n != 1 {
+			fail(5)
+		}
+		m.base = n
+	})
+}
