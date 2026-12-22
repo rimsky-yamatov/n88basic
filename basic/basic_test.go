@@ -122,3 +122,22 @@ func TestGraphics(t *testing.T) {
 		}
 	}
 }
+
+func TestMemory(t *testing.T) {
+	expect(t, " 65  7", "def seg=&h2000:poke 10,65:out 5,7:print peek(10);inp(5)")
+	expect(t, "Z", "cls:def seg=&ha000:poke 800,asc(\"Z\")")
+	expect(t, "Advanced feature", "call a")
+}
+
+func TestRandomFile(t *testing.T) {
+	t.Chdir(t.TempDir())
+	expect(t, "bob  | 1234  2.5", `open "r.dat" as #1:field #1,5 as n$,2 as i$,4 as s$`,
+		`lset n$="bob":lset i$=mki$(1234):lset s$=mks$(2.5):put #1,3:close`,
+		`open "r.dat" as #1:field #1,5 as n$,2 as i$,4 as s$:get #1,3:print n$;"|";cvi(i$);cvs(s$)`)
+}
+
+func TestShiftJIS(t *testing.T) {
+	if got := decodeText([]byte{0x82, 0xa0, 0xb1}); got != "あｱ" {
+		t.Error(got)
+	}
+}
