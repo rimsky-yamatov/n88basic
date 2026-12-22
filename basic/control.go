@@ -2,6 +2,7 @@ package basic
 
 import (
 	"strings"
+	"time"
 )
 
 type forFrame struct {
@@ -592,3 +593,15 @@ func (p *parser) clearStmt() {
 }
 
 func init() { statements["CLEAR"] = (*parser).clearStmt }
+
+func (p *parser) randomizeStmt() {
+	m := p.m
+	e := p.optional()
+	p.emit(func() {
+		seed := time.Now().UnixNano()
+		if e != nil {
+			seed = int64(e().num())
+		}
+		m.rng.Seed(seed)
+	})
+}
