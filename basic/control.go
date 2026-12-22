@@ -198,3 +198,21 @@ func (p *parser) forStmt() {
 }
 
 func init() { statements["FOR"] = (*parser).forStmt }
+
+func (m *Machine) nextLoop(v *Value) {
+	for l := len(m.forStack); l > 0; l = len(m.forStack) {
+		f := m.forStack[l-1]
+		if v != nil && f.v != v {
+			m.forStack = m.forStack[:l-1]
+			continue
+		}
+		*f.v = coerce(sngVal(f.v.N+f.step), f.v.T)
+		if f.done() {
+			m.forStack = m.forStack[:l-1]
+		} else {
+			m.pc = f.body
+		}
+		return
+	}
+	fail(1)
+}
