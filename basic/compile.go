@@ -24,3 +24,18 @@ func (p *parser) statement() {
 	}
 	p.letStmt()
 }
+
+// sequence compiles colon separated statements up to the end of line or ELSE.
+func (p *parser) sequence() {
+	for {
+		for p.accept(":") {
+		}
+		if p.peek().k == tEOL || p.is("ELSE") {
+			return
+		}
+		p.statement()
+		if !p.atEnd() {
+			fail(2)
+		}
+	}
+}
