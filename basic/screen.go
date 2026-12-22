@@ -1,5 +1,9 @@
 package basic
 
+import (
+	"sync"
+)
+
 // ScreenW and ScreenH are the size of the emulated display in dots.
 const (
 	ScreenW = 640
@@ -10,4 +14,23 @@ const (
 type cell struct {
 	r     rune // 0 is blank, -1 is the right half of a wide character
 	color uint8
+}
+
+// Screen holds the text and graphics planes. All exported methods are safe for concurrent use.
+type Screen struct {
+	mu       sync.Mutex
+	cols     int
+	text     [rows][80]cell
+	wrap     [rows]bool // row continues on the next row
+	cx, cy   int
+	fg, bg   uint8
+	gfg      uint8
+	gfx      [ScreenW * ScreenH]uint8
+	gh       int // graphics height: 200 or 400
+	palette  [8][3]uint8
+	top      int // scroll region
+	height   int
+	showKeys bool
+	keys     [10]string
+	cursorOn bool
 }
