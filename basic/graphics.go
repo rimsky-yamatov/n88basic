@@ -163,3 +163,17 @@ func (s *Screen) paint(c rect, x, y int, col, border uint8) {
 		}
 	}
 }
+
+// roll scrolls the graphics plane up by dy dots and left by dx dots.
+func (s *Screen) roll(dy, dx int) {
+	old := s.gfx
+	s.gfx = [ScreenW * ScreenH]uint8{}
+	for y := 0; y < s.gh; y++ {
+		for x := 0; x < ScreenW; x++ {
+			sx, sy := x+dx, y+dy
+			if sx >= 0 && sx < ScreenW && sy >= 0 && sy < s.gh {
+				s.gfx[y*ScreenW+x] = old[sy*ScreenW+sx]
+			}
+		}
+	}
+}
