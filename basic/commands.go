@@ -265,3 +265,8 @@ func (p *parser) tronStmt() {
 }
 
 func init() { statements["TRON"] = (*parser).tronStmt }
+
+func (p *parser) troffStmt() {
+	m := p.m
+	p.emit(func() { m.trace = false })
+}
