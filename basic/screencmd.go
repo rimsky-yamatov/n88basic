@@ -13,3 +13,5 @@ func (p *parser) clsStmt() {
 		}
 	})
 }
+
+func init() { statements["CLS"] = (*parser).clsStmt }
