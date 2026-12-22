@@ -29,8 +29,19 @@ n88basic [-scale 2] [-run] [プログラム.bas]
 - 番号だけ入力するとその行を削除
 - ESC / Ctrl+C / Pause: 実行中断(`CONT` で再開)
 - F1〜F10: ファンクションキー、Shift+Home: 画面消去
+- F11: ローマ字カナ入力の切り替え
 
 命令一覧と実機との違いは [docs/reference.md](docs/reference.md) を参照してください。
+
+## サンプル
+
+`examples/` に `tetris.bas`、`snake.bas`、`demo.bas` などがあります。
+
+```sh
+n88basic -run examples/tetris.bas
+```
+
+ゲーム中に A キーで自動プレイ、Q キーで終了します。
 
 ## ライセンス表記
 

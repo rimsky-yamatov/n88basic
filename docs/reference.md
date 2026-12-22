@@ -19,12 +19,22 @@ ABS ATN CDBL CINT COS CSNG EXP FIX INT LOG RND SGN SIN SQR TAN
 ASC CHR$ HEX$ INSTR LEFT$ LEN MID$ OCT$ RIGHT$ SPACE$ STR$ STRING$ VAL
 CSRLIN DATE$ EOF ERL ERR FRE INKEY$ INPUT$ LOF POINT POS TIME$ TIMER TAB SPC
 
+## 追加対応(メモリ・ファイル・割り込みなど)
+DEF SEG PEEK POKE INP OUT WAIT BLOAD BSAVE
+FIELD LSET RSET GET# PUT# MKI$ MKS$ MKD$ CVI CVS CVD LOC
+ON KEY/STOP/TIME$ GOSUB、KEY(n) ON/OFF/STOP、KEY ON/OFF、STOP ON/OFF、TIME$=
+CHAIN COMMON LPRINT LLIST SEARCH PMAP KLEN KMID$ AKCNV$ KACNV$
+
 ## 実機との違い
-- 文字は Unicode。ファイルは UTF-8(Shift_JIS は読めません)
-- 日本語 IME での入力は未対応(ファイルからの読み込みと表示は可能)
+- 文字は Unicode。読み込みは UTF-8 と Shift_JIS、保存は UTF-8
+- 日本語は F11 でローマ字カナ(半角カタカナ)入力。OS の IME による漢字入力は未対応
 - キーワードの前後には空白などの区切りが必要
 - `SLEEP 秒` は独自拡張
-- PLAY は単音・前景演奏のみ
+- PLAY は最大 3 声。演奏が終わるまで次に進みません
 - SCREEN 0/1 は 640x200、2/3 は 640x400。テキストとグラフィックは 8 色
 - GET@ の画像は配列に内部保存され、配列の中身は書き換わりません
-- PEEK / POKE / USR / CALL などの機械語関連、ディスク直接操作、プリンタ、通信は未対応
+- メモリは仮想の 1MB。画面に反映されるのはテキスト VRAM(&HA000)の文字のみ
+- CALL / MON(機械語の実行)は非対応で、Advanced feature エラーになります
+- LPRINT / LLIST は `printer.txt` に追記します
+- ランダムファイルのレコード長は 256 バイト固定
+- 通信(COM:)とディスクの直接操作は未対応
