@@ -9,3 +9,18 @@ func (p *parser) emitMark(mark byte, fn func()) {
 	p.emit(fn)
 	p.m.code[len(p.m.code)-1].mark = mark
 }
+
+func (p *parser) statement() {
+	t := p.peek()
+	if t.k == tWord {
+		if f := statements[t.s]; f != nil {
+			p.next()
+			f(p)
+			return
+		}
+	}
+	if p.accept("'") {
+		return
+	}
+	p.letStmt()
+}
