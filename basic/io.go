@@ -203,3 +203,35 @@ func (p *parser) prompt() (string, bool) {
 	p.expect(";")
 	return s, true
 }
+
+func (p *parser) inputStmt() {
+	m := p.m
+	n := p.fileNumber()
+	text, question := p.prompt()
+	refs := []ref{p.reference()}
+	for p.accept(",") {
+		refs = append(refs, p.reference())
+	}
+	if question {
+		text += "? "
+	}
+	p.emit(func() {
+		if n != nil {
+			f := m.file(n().int())
+			for _, r := range refs {
+				v := r()
+				if !store([]ref{r}, []dataItem{{s: f.field(v.T == '$')}}) {
+					fail(13)
+				}
+			}
+			return
+		}
+		for {
+			m.Screen.Print(text)
+			if store(refs, splitInput(m.readLine())) {
+				return
+			}
+			m.Screen.Print("?Redo from start\n")
+		}
+	})
+}
