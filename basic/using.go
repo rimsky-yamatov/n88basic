@@ -133,3 +133,24 @@ func fieldAt(f []rune) (usingField, int) {
 	}
 	return numericField(s[:n]), n
 }
+
+func parseUsing(format string) []usingPart {
+	var parts []usingPart
+	f := []rune(format)
+	lit := ""
+	for i := 0; i < len(f); {
+		if f[i] == '_' && i+1 < len(f) {
+			lit += string(f[i+1])
+			i += 2
+			continue
+		}
+		if field, n := fieldAt(f[i:]); field != nil {
+			parts = append(parts, usingPart{lit, field})
+			lit, i = "", i+n
+			continue
+		}
+		lit += string(f[i])
+		i++
+	}
+	return append(parts, usingPart{literal: lit})
+}
