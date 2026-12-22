@@ -164,3 +164,35 @@ func (p *parser) ifStmt() {
 }
 
 func init() { statements["IF"] = (*parser).ifStmt }
+
+func (p *parser) forStmt() {
+	m := p.m
+	r := p.reference()
+	p.expect("=")
+	from := p.expression()
+	p.expect("TO")
+	to := p.expression()
+	var step expr
+	if p.accept("STEP") {
+		step = p.expression()
+	}
+	p.emitMark('F', func() {
+		assign(r, from())
+		f := forFrame{v: r(), limit: to().num(), step: 1, body: m.pc}
+		if step != nil {
+			f.step = step().num()
+		}
+		// restarting a loop drops the old frame and everything inside it
+		for i, old := range m.forStack {
+			if old.v == f.v {
+				m.forStack = m.forStack[:i]
+				break
+			}
+		}
+		if f.done() {
+			m.skipTo('F', 'N', 26)
+			return
+		}
+		m.forStack = append(m.forStack, f)
+	})
+}
