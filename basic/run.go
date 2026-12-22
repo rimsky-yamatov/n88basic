@@ -45,3 +45,17 @@ func (m *Machine) currentLine() int {
 	}
 	return 0
 }
+
+// handle gives an error to the ON ERROR handler, reporting whether it took it.
+func (m *Machine) handle(e *Error) bool {
+	m.errCode, m.errLine = e.Code, e.Line
+	if e.Line == 0 {
+		m.errLine = 65535
+	}
+	i, ok := m.lineAt[m.onError]
+	if m.onError == 0 || m.inHandler || !ok || e.Line == 0 {
+		return false
+	}
+	m.resumePC, m.pc, m.inHandler = m.pc-1, i, true
+	return true
+}
