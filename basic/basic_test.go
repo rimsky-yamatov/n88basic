@@ -89,3 +89,19 @@ func TestScreenEditor(t *testing.T) {
 		t.Error(m.prog)
 	}
 }
+
+func TestInput(t *testing.T) {
+	m := NewMachine(nil)
+	for _, r := range "12,bob" {
+		m.Keys <- Key{R: r}
+	}
+	m.Keys <- Key{Code: KeyEnter}
+	m.Enter(`input "n,s";a,b$:print a*2;b$`)
+	found := false
+	for y := 0; y < rows; y++ {
+		found = found || m.Screen.RowText(y) == " 24 bob"
+	}
+	if !found {
+		t.Error("input failed")
+	}
+}
