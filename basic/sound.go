@@ -104,3 +104,5 @@ func (p *parser) beepStmt() {
 		}
 	})
 }
+
+func init() { statements["BEEP"] = (*parser).beepStmt }
