@@ -576,3 +576,17 @@ func (p *parser) optionStmt() {
 }
 
 func init() { statements["OPTION"] = (*parser).optionStmt }
+
+func (p *parser) clearStmt() {
+	m := p.m
+	for !p.atEnd() {
+		if !p.accept(",") {
+			p.expression()
+		}
+	}
+	p.emit(func() {
+		m.closeAll()
+		m.clearVars()
+		m.onError, m.inHandler = 0, false
+	})
+}
