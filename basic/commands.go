@@ -93,3 +93,5 @@ func (p *parser) contStmt() {
 		m.pc = m.contPC
 	})
 }
+
+func init() { statements["CONT"] = (*parser).contStmt }
