@@ -482,3 +482,5 @@ func (p *parser) restoreStmt() {
 		m.dataPos = m.dataLine[n]
 	})
 }
+
+func init() { statements["RESTORE"] = (*parser).restoreStmt }
