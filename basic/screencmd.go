@@ -78,3 +78,20 @@ func (p *parser) colorStmt() {
 }
 
 func init() { statements["COLOR"] = (*parser).colorStmt }
+
+// setMode selects 640x200 (SCREEN 0 and 1) or 640x400 graphics.
+func (m *Machine) setMode(mode int) {
+	if mode < 0 || mode > 3 {
+		fail(5)
+	}
+	s := m.Screen
+	s.mu.Lock()
+	s.gh = 400
+	if mode < 2 {
+		s.gh = 200
+	}
+	s.gfx = [ScreenW * ScreenH]uint8{}
+	clip := s.fullClip()
+	s.mu.Unlock()
+	m.view = view{clip: clip}
+}
