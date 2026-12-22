@@ -78,3 +78,12 @@ func (p *parser) gotoLine(n int) {
 func (p *parser) gotoStmt() { p.gotoLine(p.lineNumber()) }
 
 func init() { statements["GOTO"] = (*parser).gotoStmt }
+
+func (m *Machine) gosub(line int) {
+	if len(m.gosubStack) > 1000 {
+		fail(7)
+	}
+	i := m.target(line)
+	m.gosubStack = append(m.gosubStack, m.pc)
+	m.pc = i
+}
