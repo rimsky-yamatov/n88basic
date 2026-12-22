@@ -33,6 +33,13 @@ func (v Value) num() float64 {
 	return v.N
 }
 
+func (v Value) str() string {
+	if v.T != '$' {
+		fail(13)
+	}
+	return v.S
+}
+
 // round converts to an integer the way CINT does.
 func (v Value) int() int {
 	n := math.Floor(v.num() + 0.5)
