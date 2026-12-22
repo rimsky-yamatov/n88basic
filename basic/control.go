@@ -350,3 +350,5 @@ func init() { statements["END"] = (*parser).endStmt }
 func (p *parser) stopStmt() {
 	p.emit(func() { panic(stopSignal{}) })
 }
+
+func init() { statements["STOP"] = (*parser).stopStmt }
