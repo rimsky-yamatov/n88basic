@@ -303,3 +303,26 @@ func (p *parser) onStmt() {
 }
 
 func init() { statements["ON"] = (*parser).onStmt }
+
+func (p *parser) resumeStmt() {
+	m := p.m
+	next := p.accept("NEXT")
+	n := 0
+	if !next && !p.atEnd() {
+		n = p.lineNumber()
+	}
+	p.emit(func() {
+		if !m.inHandler {
+			fail(20)
+		}
+		m.inHandler = false
+		switch {
+		case next:
+			m.pc = m.resumePC + 1
+		case n > 0:
+			m.pc = m.target(n)
+		default:
+			m.pc = m.resumePC
+		}
+	})
+}
