@@ -250,3 +250,11 @@ func (m *Machine) Load(name string) error {
 	m.changed()
 	return nil
 }
+
+func raise(err error) {
+	var e *Error
+	if errors.As(err, &e) {
+		fail(e.Code)
+	}
+	fsFail(err)
+}
