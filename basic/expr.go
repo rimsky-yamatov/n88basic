@@ -1,6 +1,18 @@
 package basic
 
+import (
+	"strings"
+)
+
 var precedence = [][]string{
 	{"IMP"}, {"EQV"}, {"XOR"}, {"OR"}, {"AND"}, nil /* NOT */, {"=", "<>", "<", ">", "<=", ">="},
 	{"+", "-"}, {"MOD"}, {"\\"}, {"*", "/"},
 }
+
+var reserved = func() map[string]bool {
+	m := map[string]bool{}
+	for _, w := range strings.Fields("AND AUTO BEEP CIRCLE CLEAR CLOSE CLS COLOR CONSOLE CONT DATA DEF DELETE DIM DRAW EDIT ELSE END EQV ERASE ERROR FILES FOR GOSUB GOTO IF IMP INPUT KEY KILL LET LINE LIST LOAD LOCATE MERGE MOD NEW NEXT NOT ON OPEN OPTION OR OUTPUT PAINT PLAY PRESET PRINT PSET PUT GET RANDOMIZE READ REM RENUM RESTORE RESUME RETURN ROLL RUN SAVE SCREEN STEP STOP SWAP SYSTEM THEN TO TROFF TRON VIEW WEND WHILE WIDTH WINDOW XOR") {
+		m[w] = true
+	}
+	return m
+}()
