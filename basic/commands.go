@@ -95,3 +95,15 @@ func (p *parser) contStmt() {
 }
 
 func init() { statements["CONT"] = (*parser).contStmt }
+
+func (p *parser) newStmt() {
+	m := p.m
+	p.emit(func() {
+		m.closeAll()
+		m.prog = map[int]string{}
+		m.clearVars()
+		m.changed()
+		m.onError, m.trace = 0, false
+		panic(endSignal{})
+	})
+}
