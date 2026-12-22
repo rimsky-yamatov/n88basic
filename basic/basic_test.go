@@ -60,3 +60,14 @@ func TestErrors(t *testing.T) {
 func TestPrintUsing(t *testing.T) {
 	expect(t, "  3.14|1,234|**5|AB", `print using "###.##";3.14159;:print "|";:print using "#,###";1234;:print "|";:print using "**#";5;:print "|";:print using "& &";"ABCDE"`)
 }
+
+func TestListRenumDelete(t *testing.T) {
+	m, out := session(t, "100 goto 200", `200 ? "x":go to 100`, "renum", "list")
+	if !strings.Contains(out, "10 GOTO 20\n20 PRINT \"x\":GO TO 10") {
+		t.Error(out)
+	}
+	m.Enter("delete 10")
+	if len(m.prog) != 1 {
+		t.Error(m.prog)
+	}
+}
