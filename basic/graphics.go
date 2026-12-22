@@ -99,3 +99,36 @@ func inArc(a, from, to float64) bool {
 	}
 	return a >= from || a <= to
 }
+
+// circle draws an ellipse or arc. Negative angles also draw the radius line.
+func (s *Screen) circle(c rect, cx, cy int, r float64, col uint8, start, end, aspect float64, fill bool) {
+	rx, ry := r, r*aspect
+	if aspect > 1 {
+		rx, ry = r/aspect, r
+	}
+	from, to := math.Abs(start), math.Abs(end)
+	full := start == 0 && end >= 2*math.Pi-1e-9
+	if fill && full {
+		for dy := -int(ry); dy <= int(ry); dy++ {
+			t := 1.0
+			if ry > 0 {
+				t = 1 - float64(dy*dy)/(ry*ry)
+			}
+			w := int(rx*math.Sqrt(math.Max(t, 0)) + 0.5)
+			s.fillBox(c, cx-w, cy+dy, cx+w, cy+dy, col)
+		}
+		return
+	}
+	n := int(math.Min(math.Max(rx, ry)*8+8, 20000))
+	for i := 0; i <= n; i++ {
+		a := 2 * math.Pi * float64(i) / float64(n)
+		if full || inArc(a, from, to) {
+			s.plot(c, cx+int(math.Round(rx*math.Cos(a))), cy-int(math.Round(ry*math.Sin(a))), col)
+		}
+	}
+	for _, a := range []float64{start, end} {
+		if a < 0 {
+			s.line(c, cx, cy, cx+int(math.Round(rx*math.Cos(-a))), cy-int(math.Round(ry*math.Sin(-a))), col, 0xffff)
+		}
+	}
+}
