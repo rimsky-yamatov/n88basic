@@ -132,3 +132,34 @@ func (s *Screen) circle(c rect, cx, cy int, r float64, col uint8, start, end, as
 		}
 	}
 }
+
+// paint flood fills from (x, y) until reaching the border color.
+func (s *Screen) paint(c rect, x, y int, col, border uint8) {
+	open := func(x, y int) bool {
+		if x < c.x0 || x > c.x1 || y < c.y0 || y > c.y1 {
+			return false
+		}
+		p := s.pixel(x, y)
+		return p >= 0 && p != int(border) && p != int(col)
+	}
+	stack := [][2]int{{x, y}}
+	for len(stack) > 0 {
+		p := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		x, y := p[0], p[1]
+		if !open(x, y) {
+			continue
+		}
+		for open(x-1, y) {
+			x--
+		}
+		for ; open(x, y); x++ {
+			s.plot(c, x, y, col)
+			for _, ny := range []int{y - 1, y + 1} {
+				if open(x, ny) {
+					stack = append(stack, [2]int{x, ny})
+				}
+			}
+		}
+	}
+}
