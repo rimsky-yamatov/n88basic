@@ -31,6 +31,20 @@ func (m *Machine) dim(name string, t byte, bounds []int) *array {
 	return a
 }
 
+func (a *array) element(at []int) *Value {
+	if len(at) != len(a.dims) {
+		fail(9)
+	}
+	off := 0
+	for i, x := range at {
+		if x < a.base || x > a.dims[i] {
+			fail(9)
+		}
+		off = off*(a.dims[i]-a.base+1) + x - a.base
+	}
+	return &a.data[off]
+}
+
 func (m *Machine) clearVars() {
 	m.vars = map[string]*Value{}
 	m.arrays = map[string]*array{}
