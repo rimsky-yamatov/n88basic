@@ -11,3 +11,19 @@ func (p *parser) lineRef() (int, bool) {
 	}
 	return 0, false
 }
+
+// lineRange parses "a", "a-", "-b" or "a-b".
+func (p *parser) lineRange() (int, int) {
+	lo, hi := 0, 65529
+	a, ok := p.lineRef()
+	if ok {
+		lo, hi = a, a
+	}
+	if p.accept("-") || p.accept(",") {
+		hi = 65529
+		if b, ok := p.lineRef(); ok {
+			hi = b
+		}
+	}
+	return lo, hi
+}
