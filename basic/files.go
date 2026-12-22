@@ -267,3 +267,5 @@ func (p *parser) saveStmt() {
 	}
 	p.emit(func() { raise(m.Save(name().str())) })
 }
+
+func init() { statements["SAVE"] = (*parser).saveStmt }
