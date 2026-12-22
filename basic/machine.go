@@ -14,3 +14,8 @@ type Host interface {
 	Play(notes []Note)
 	Quit()
 }
+
+type dataItem struct {
+	s      string
+	quoted bool
+}
