@@ -123,3 +123,5 @@ func (p *parser) returnStmt() {
 		}
 	})
 }
+
+func init() { statements["RETURN"] = (*parser).returnStmt }
