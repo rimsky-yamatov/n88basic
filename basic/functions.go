@@ -2,6 +2,7 @@ package basic
 
 import (
 	"math"
+	"strings"
 )
 
 type userFn struct {
@@ -19,4 +20,18 @@ func clampLen(n, l int) int {
 		fail(5)
 	}
 	return min(n, l)
+}
+
+func indexOf(start int, s, sub []rune) int {
+	if start < 1 {
+		fail(5)
+	}
+	if start > len(s) {
+		return 0
+	}
+	i := strings.Index(string(s[start-1:]), string(sub))
+	if i < 0 {
+		return 0
+	}
+	return start + len([]rune(string(s[start-1:])[:i]))
 }
