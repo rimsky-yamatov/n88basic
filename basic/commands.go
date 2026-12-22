@@ -270,3 +270,5 @@ func (p *parser) troffStmt() {
 	m := p.m
 	p.emit(func() { m.trace = false })
 }
+
+func init() { statements["TROFF"] = (*parser).troffStmt }
