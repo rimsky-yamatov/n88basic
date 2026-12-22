@@ -160,6 +160,19 @@ func (m *Machine) open(name, mode string, n int) {
 	m.files[n] = f
 }
 
+func (p *parser) openStmt() {
+	m := p.m
+	name := p.expression()
+	mode := "INPUT"
+	if p.accept("FOR") {
+		mode = p.next().s
+	}
+	p.expect("AS")
+	p.accept("#")
+	n := p.expression()
+	p.emit(func() { m.open(name().str(), mode, n().int()) })
+}
+
 func (m *Machine) readProgram(name string) (map[int]string, error) {
 	b, err := os.ReadFile(fileName(name, ".bas"))
 	if errors.Is(err, fs.ErrNotExist) {
