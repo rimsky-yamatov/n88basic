@@ -226,3 +226,22 @@ func (s *Screen) deleteAt() {
 	}
 	s.text[(end-1)/s.cols][(end-1)%s.cols] = cell{color: s.fg}
 }
+
+// insertBlank opens one blank cell at the cursor, pushing the logical line right.
+func (s *Screen) insertBlank() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	last := s.lastRow(s.cy)
+	if c := s.text[last][s.cols-1].r; c != 0 && c != ' ' && last < s.top+s.height-1 {
+		s.wrap[last] = true
+		last++
+		for y := s.top + s.height - 1; y > last; y-- {
+			s.text[y], s.wrap[y] = s.text[y-1], s.wrap[y-1]
+		}
+		s.clearRow(last)
+	}
+	for p := (last+1)*s.cols - 1; p > s.cy*s.cols+s.cx; p-- {
+		s.text[p/s.cols][p%s.cols] = s.text[(p-1)/s.cols][(p-1)%s.cols]
+	}
+	s.text[s.cy][s.cx] = cell{color: s.fg}
+}
