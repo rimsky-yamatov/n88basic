@@ -288,3 +288,17 @@ func (p *parser) loadStmt() {
 }
 
 func init() { statements["LOAD"] = (*parser).loadStmt }
+
+func (p *parser) mergeStmt() {
+	m := p.m
+	name := p.expression()
+	p.emit(func() {
+		lines, err := m.readProgram(name().str())
+		raise(err)
+		for n, l := range lines {
+			m.prog[n] = l
+		}
+		m.changed()
+		panic(endSignal{})
+	})
+}
