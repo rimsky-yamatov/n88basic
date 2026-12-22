@@ -605,3 +605,5 @@ func (p *parser) randomizeStmt() {
 		m.rng.Seed(seed)
 	})
 }
+
+func init() { statements["RANDOMIZE"] = (*parser).randomizeStmt }
