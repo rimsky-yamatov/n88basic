@@ -26,3 +26,9 @@ func (p *parser) accept(s string) bool {
 	}
 	return false
 }
+
+func (p *parser) expect(s string) {
+	if !p.accept(s) {
+		fail(2)
+	}
+}
