@@ -464,3 +464,5 @@ func (p *parser) readStmt() {
 		}
 	}
 }
+
+func init() { statements["READ"] = (*parser).readStmt }
