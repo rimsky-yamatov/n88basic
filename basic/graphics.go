@@ -81,3 +81,13 @@ func (s *Screen) box(c rect, x0, y0, x1, y1 int, col uint8, style uint16) {
 	s.line(c, x1, y1, x0, y1, col, style)
 	s.line(c, x0, y1, x0, y0, col, style)
 }
+
+func (s *Screen) fillBox(c rect, x0, y0, x1, y1 int, col uint8) {
+	x0, x1 = min(x0, x1), max(x0, x1)
+	y0, y1 = min(y0, y1), max(y0, y1)
+	for y := max(y0, c.y0); y <= min(y1, c.y1); y++ {
+		for x := max(x0, c.x0); x <= min(x1, c.x1); x++ {
+			s.plot(c, x, y, col)
+		}
+	}
+}
