@@ -45,3 +45,26 @@ func (s *Screen) renderText(dst []byte) {
 		}
 	}
 }
+
+func (s *Screen) renderKeys(dst []byte) {
+	if !s.showKeys || s.top+s.height >= rows {
+		return
+	}
+	for i, k := range s.keys {
+		label := []rune(k)
+		if len(label) > 6 {
+			label = label[:6]
+		}
+		x0 := i*64 + 4
+		for y := 384; y < 400; y++ {
+			for x := x0; x < x0+56; x++ {
+				s.putPixel(dst, x, y, s.palette[7])
+			}
+		}
+		for j, r := range label {
+			if r >= ' ' {
+				s.renderGlyph(dst, r, x0+4+j*8, 384, 1, 0)
+			}
+		}
+	}
+}
