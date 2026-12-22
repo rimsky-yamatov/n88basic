@@ -92,3 +92,44 @@ func numericField(spec string) usingField {
 		return strings.Repeat(pad, width-len(body)) + body
 	}
 }
+
+// fieldAt recognizes a field at the start of f and returns its length.
+func fieldAt(f []rune) (usingField, int) {
+	switch f[0] {
+	case '!':
+		return func(v Value) string { return string([]rune(v.str() + " ")[:1]) }, 1
+	case '@':
+		return func(v Value) string { return v.str() }, 1
+	case '&':
+		n := 1
+		for n < len(f) && f[n] == ' ' {
+			n++
+		}
+		if n < len(f) && f[n] == '&' {
+			w := n + 1
+			return func(v Value) string { return string([]rune(v.str() + strings.Repeat(" ", w))[:w]) }, w
+		}
+		return nil, 0
+	}
+	s := string(f)
+	n := 0
+	for _, prefix := range []string{"**$", "**", "$$", "+#", "#", ".#"} {
+		if strings.HasPrefix(s, prefix) {
+			n = len(prefix)
+			break
+		}
+	}
+	if n == 0 {
+		return nil, 0
+	}
+	for n < len(s) && strings.IndexByte("#.,", s[n]) >= 0 {
+		n++
+	}
+	if strings.HasPrefix(s[n:], "^^^^") {
+		n += 4
+	}
+	if n < len(s) && (s[n] == '-' || s[n] == '+') {
+		n++
+	}
+	return numericField(s[:n]), n
+}
