@@ -34,3 +34,16 @@ func keyRune(k Key) rune {
 	}
 	return 0
 }
+
+// waitKey blocks for a character key while a program runs.
+func (m *Machine) waitKey() Key {
+	for {
+		k := <-m.Keys
+		if k.Code == KeyBreak || m.brk.Load() {
+			panic(stopSignal{})
+		}
+		if r := keyRune(k); r != 0 {
+			return Key{R: r}
+		}
+	}
+}
