@@ -40,3 +40,39 @@ func paletteColor(code int) [3]uint8 {
 	}
 	return [3]uint8{uint8(code >> 4 & 15 * 17), uint8(code >> 8 * 17), uint8(code & 15 * 17)}
 }
+
+func (p *parser) colorStmt() {
+	m := p.m
+	s := m.Screen
+	if p.accept("=") {
+		a := p.args(2, 2)
+		p.emit(func() {
+			n, c := a[0]().int(), paletteColor(a[1]().int())
+			if n < 0 || n > 7 {
+				fail(5)
+			}
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			s.palette[n] = c
+		})
+		return
+	}
+	a := p.list(4)
+	p.emit(func() {
+		fg, bg, gfg := evalOr(a[0], -1), evalOr(a[1], -1), evalOr(a[3], -1)
+		if fg > 7 || bg > 7 || gfg > 7 {
+			fail(5)
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if fg >= 0 {
+			s.fg, s.gfg = uint8(fg), uint8(fg)
+		}
+		if bg >= 0 {
+			s.bg = uint8(bg)
+		}
+		if gfg >= 0 {
+			s.gfg = uint8(gfg)
+		}
+	})
+}
