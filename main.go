@@ -106,4 +106,11 @@ func (a *app) Update() error {
 	return nil
 }
 
+// Draw implements ebiten.Game.
+func (a *app) Draw(dst *ebiten.Image) {
+	a.m.Screen.Render(a.pix, a.frame/20%2 == 0)
+	a.img.WritePixels(a.pix)
+	dst.DrawImage(a.img, nil)
+}
+
 func main() {}
