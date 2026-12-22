@@ -10,3 +10,5 @@ type parser struct {
 	pos  int
 	line int
 }
+
+func (p *parser) peek() token { return p.ts[p.pos] }
