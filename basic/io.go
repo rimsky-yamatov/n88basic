@@ -237,3 +237,18 @@ func (p *parser) inputStmt() {
 }
 
 func init() { statements["INPUT"] = (*parser).inputStmt }
+
+func (p *parser) lineInput() {
+	m := p.m
+	n := p.fileNumber()
+	text, _ := p.prompt()
+	r := p.reference()
+	p.emit(func() {
+		if n != nil {
+			assign(r, strVal(m.file(n().int()).line()))
+			return
+		}
+		m.Screen.Print(text)
+		assign(r, strVal(m.readLine()))
+	})
+}
