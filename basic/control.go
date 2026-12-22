@@ -328,3 +328,8 @@ func (p *parser) resumeStmt() {
 }
 
 func init() { statements["RESUME"] = (*parser).resumeStmt }
+
+func (p *parser) errorStmt() {
+	e := p.expression()
+	p.emit(func() { fail(e().int()) })
+}
