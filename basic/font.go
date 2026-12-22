@@ -38,3 +38,12 @@ func loadFont() {
 		}
 	}
 }
+
+// glyph returns the bitmap of r: 16 bytes (half width) or 32 bytes (full width).
+func glyph(r rune) []byte {
+	fontOnce.Do(loadFont)
+	if g, ok := glyphs[r]; ok {
+		return g
+	}
+	return glyphs['?']
+}
