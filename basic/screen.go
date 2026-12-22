@@ -66,3 +66,22 @@ func (s *Screen) newline() {
 	}
 	s.cy++
 }
+
+func (s *Screen) putRune(r rune) {
+	w := runeWidth(r)
+	if s.cx+w > s.cols {
+		y := s.cy
+		s.wrap[y] = true
+		if y == s.top+s.height-1 && y > 0 {
+			s.newline()
+			s.wrap[s.cy-1] = true
+		} else {
+			s.newline()
+		}
+	}
+	s.text[s.cy][s.cx] = cell{r, s.fg}
+	if w == 2 {
+		s.text[s.cy][s.cx+1] = cell{-1, s.fg}
+	}
+	s.cx += w
+}
