@@ -103,3 +103,5 @@ func (p *parser) gosubStmt() {
 	n, m := p.lineNumber(), p.m
 	p.emit(func() { m.gosub(n) })
 }
+
+func init() { statements["GOSUB"] = (*parser).gosubStmt }
