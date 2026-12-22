@@ -33,6 +33,20 @@ func compare(op string, a, b Value) Value {
 	return boolVal(c >= 0)
 }
 
+func logical(op string, x, y int) Value {
+	switch op {
+	case "AND":
+		return intVal(x & y)
+	case "OR":
+		return intVal(x | y)
+	case "XOR":
+		return intVal(x ^ y)
+	case "EQV":
+		return intVal(^(x ^ y))
+	}
+	return intVal(^x | y)
+}
+
 var reserved = func() map[string]bool {
 	m := map[string]bool{}
 	for _, w := range strings.Fields("AND AUTO BEEP CIRCLE CLEAR CLOSE CLS COLOR CONSOLE CONT DATA DEF DELETE DIM DRAW EDIT ELSE END EQV ERASE ERROR FILES FOR GOSUB GOTO IF IMP INPUT KEY KILL LET LINE LIST LOAD LOCATE MERGE MOD NEW NEXT NOT ON OPEN OPTION OR OUTPUT PAINT PLAY PRESET PRINT PSET PUT GET RANDOMIZE READ REM RENUM RESTORE RESUME RETURN ROLL RUN SAVE SCREEN STEP STOP SWAP SYSTEM THEN TO TROFF TRON VIEW WEND WHILE WIDTH WINDOW XOR") {
