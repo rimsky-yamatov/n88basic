@@ -109,3 +109,25 @@ func (p *parser) newStmt() {
 }
 
 func init() { statements["NEW"] = (*parser).newStmt }
+
+func (p *parser) deleteStmt() {
+	m := p.m
+	if p.atEnd() {
+		fail(5)
+	}
+	lo, hi := p.lineRange()
+	p.emit(func() {
+		found := false
+		for _, n := range m.lineNumbers() {
+			if n >= lo && n <= hi {
+				delete(m.prog, n)
+				found = true
+			}
+		}
+		if !found {
+			fail(5)
+		}
+		m.changed()
+		panic(endSignal{})
+	})
+}
