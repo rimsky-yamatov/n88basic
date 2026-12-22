@@ -6,6 +6,12 @@ import (
 
 type kind int
 
+type token struct {
+	k   kind
+	s   string
+	val Value
+}
+
 // normalize upper-cases a program line outside strings, comments and DATA, as LIST shows it.
 func normalize(line string) string {
 	var out strings.Builder
