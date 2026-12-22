@@ -165,3 +165,9 @@ func (m *Machine) Enter(line string) {
 		}
 	}
 }
+
+// Banner prints the start-up message.
+func (m *Machine) Banner() {
+	m.Screen.Print("N-88 BASIC compatible interpreter Version 1.0\n")
+	m.Screen.Print("524288 Bytes free\nOk\n")
+}
