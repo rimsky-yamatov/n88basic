@@ -32,6 +32,13 @@ func (s *Screen) plot(c rect, x, y int, col uint8) {
 	}
 }
 
+func (s *Screen) pixel(x, y int) int {
+	if x < 0 || y < 0 || x >= ScreenW || y >= s.gh {
+		return -1
+	}
+	return int(s.gfx[y*ScreenW+x])
+}
+
 // line draws with a 16 bit line style pattern.
 func (s *Screen) line(c rect, x0, y0, x1, y1 int, col uint8, style uint16) {
 	dx, dy := abs(x1-x0), -abs(y1-y0)
