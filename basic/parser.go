@@ -1,5 +1,9 @@
 package basic
 
+import (
+	"strings"
+)
+
 // expr is a compiled expression.
 type expr func() Value
 
@@ -39,4 +43,14 @@ func (p *parser) expect(s string) {
 	if !p.accept(s) {
 		fail(2)
 	}
+}
+
+// varType returns the type of a variable name, applying DEFINT and friends.
+func (m *Machine) varType(name string) (string, byte) {
+	last := name[len(name)-1]
+	if strings.IndexByte("$%!#", last) >= 0 {
+		return name, last
+	}
+	t := m.defType[name[0]-'A']
+	return name + string(t), t
 }
