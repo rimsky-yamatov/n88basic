@@ -18,3 +18,13 @@ ROLL VIEW WINDOW DRAW BEEP PLAY
 ABS ATN CDBL CINT COS CSNG EXP FIX INT LOG RND SGN SIN SQR TAN
 ASC CHR$ HEX$ INSTR LEFT$ LEN MID$ OCT$ RIGHT$ SPACE$ STR$ STRING$ VAL
 CSRLIN DATE$ EOF ERL ERR FRE INKEY$ INPUT$ LOF POINT POS TIME$ TIMER TAB SPC
+
+## 実機との違い
+- 文字は Unicode。ファイルは UTF-8(Shift_JIS は読めません)
+- 日本語 IME での入力は未対応(ファイルからの読み込みと表示は可能)
+- キーワードの前後には空白などの区切りが必要
+- `SLEEP 秒` は独自拡張
+- PLAY は単音・前景演奏のみ
+- SCREEN 0/1 は 640x200、2/3 は 640x400。テキストとグラフィックは 8 色
+- GET@ の画像は配列に内部保存され、配列の中身は書き換わりません
+- PEEK / POKE / USR / CALL などの機械語関連、ディスク直接操作、プリンタ、通信は未対応
