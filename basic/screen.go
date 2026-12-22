@@ -152,6 +152,13 @@ func (s *Screen) Locate(x, y int) {
 	s.cy = max(0, min(y, rows-1))
 }
 
+// RowText returns one row as a string without trailing blanks.
+func (s *Screen) RowText(y int) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return trimRight(s.cells(y, 0, s.cols))
+}
+
 func (s *Screen) cells(y, from, to int) string {
 	var out []rune
 	for x := from; x < to; x++ {
