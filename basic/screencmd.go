@@ -28,3 +28,5 @@ func (p *parser) locateStmt() {
 		m.Screen.Locate(x, y)
 	})
 }
+
+func init() { statements["LOCATE"] = (*parser).locateStmt }
