@@ -1,5 +1,17 @@
 package basic
 
+// inkey returns a pending keystroke as a string without waiting.
+func (m *Machine) inkey() string {
+	select {
+	case k := <-m.Keys:
+		if r := keyRune(k); r != 0 {
+			return string(r)
+		}
+	default:
+	}
+	return ""
+}
+
 // keyRune gives the character code programs see for a key.
 func keyRune(k Key) rune {
 	switch k.Code {
