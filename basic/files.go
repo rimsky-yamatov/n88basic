@@ -85,6 +85,43 @@ func (f *file) line() string {
 	return strings.TrimSuffix(s, "\r")
 }
 
+// field reads the next comma or line separated item.
+func (f *file) field(isString bool) string {
+	if f.w != nil {
+		fail(54)
+	}
+	for !f.eof() && strings.ContainsRune(" \r\n", f.data[f.pos]) {
+		f.pos++
+	}
+	if f.eof() {
+		fail(62)
+	}
+	stop := ",\r\n"
+	if !isString {
+		stop = ", \r\n"
+	}
+	quoted := f.data[f.pos] == '"'
+	if quoted {
+		f.pos++
+		stop = "\""
+	}
+	start := f.pos
+	for !f.eof() && !strings.ContainsRune(stop, f.data[f.pos]) {
+		f.pos++
+	}
+	s := string(f.data[start:f.pos])
+	if quoted {
+		f.pos++
+	}
+	for !f.eof() && f.data[f.pos] == ' ' {
+		f.pos++
+	}
+	if !f.eof() && f.data[f.pos] == ',' {
+		f.pos++
+	}
+	return s
+}
+
 func (m *Machine) closeFile(n int) {
 	if f := m.files[n]; f != nil && f.w != nil {
 		f.w.Close()
