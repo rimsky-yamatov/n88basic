@@ -62,3 +62,11 @@ func normalize(line string) string {
 	}
 	return out.String()
 }
+
+func lexString(src string, i int) (token, int) {
+	j := strings.IndexByte(src[i+1:], '"')
+	if j < 0 {
+		return token{k: tStr, s: src[i+1:]}, len(src)
+	}
+	return token{k: tStr, s: src[i+1 : i+1+j]}, i + j + 2
+}
