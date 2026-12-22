@@ -140,3 +140,5 @@ func (p *parser) writeStmt() {
 		w.write(strings.Join(parts, ",") + "\n")
 	})
 }
+
+func init() { statements["WRITE"] = (*parser).writeStmt }
