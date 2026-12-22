@@ -18,3 +18,10 @@ func session(t *testing.T, lines ...string) (*Machine, string) {
 	}
 	return m, strings.TrimRight(strings.Join(out, "\n"), "\n")
 }
+
+func expect(t *testing.T, want string, lines ...string) {
+	t.Helper()
+	if _, got := session(t, lines...); !strings.Contains(got, want) {
+		t.Errorf("%q: want %q in\n%s", lines, want, got)
+	}
+}
