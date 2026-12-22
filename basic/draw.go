@@ -326,3 +326,5 @@ func (p *parser) viewStmt() {
 		})
 	})
 }
+
+func init() { statements["VIEW"] = (*parser).viewStmt }
