@@ -63,6 +63,8 @@ func (p *parser) dot(preset bool) {
 
 func init() { statements["PSET"] = func(p *parser) { p.dot(false) } }
 
+func init() { statements["PRESET"] = func(p *parser) { p.dot(true) } }
+
 // picture is a block saved by GET@ and kept on the array.
 type picture struct {
 	w, h int
