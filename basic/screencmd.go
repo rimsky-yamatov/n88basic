@@ -1,5 +1,9 @@
 package basic
 
+import (
+	"fmt"
+)
+
 func (p *parser) clsStmt() {
 	m := p.m
 	e := p.optional()
@@ -150,3 +154,27 @@ func (p *parser) consoleStmt() {
 }
 
 func init() { statements["CONSOLE"] = (*parser).consoleStmt }
+
+func (p *parser) keyStmt() {
+	m := p.m
+	if p.accept("LIST") {
+		p.emit(func() {
+			for i, k := range m.Screen.keys {
+				m.Screen.Print(fmt.Sprintf("F%-2d %q\n", i+1, k))
+			}
+		})
+		return
+	}
+	n := p.expression()
+	p.expect(",")
+	v := p.expression()
+	p.emit(func() {
+		i, s := n().int(), v().str()
+		if i < 1 || i > 10 {
+			fail(5)
+		}
+		m.Screen.mu.Lock()
+		defer m.Screen.mu.Unlock()
+		m.Screen.keys[i-1] = s
+	})
+}
