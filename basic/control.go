@@ -79,6 +79,15 @@ func (p *parser) gotoStmt() { p.gotoLine(p.lineNumber()) }
 
 func init() { statements["GOTO"] = (*parser).gotoStmt }
 
+func (p *parser) goStmt() {
+	if p.accept("SUB") {
+		p.gosubStmt()
+		return
+	}
+	p.expect("TO")
+	p.gotoStmt()
+}
+
 func (m *Machine) gosub(line int) {
 	if len(m.gosubStack) > 1000 {
 		fail(7)
