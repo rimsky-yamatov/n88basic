@@ -263,3 +263,41 @@ func (p *parser) wendStmt() {
 }
 
 func init() { statements["WEND"] = (*parser).wendStmt }
+
+func (p *parser) onStmt() {
+	m := p.m
+	if p.accept("ERROR") {
+		p.expect("GOTO")
+		n := p.lineNumber()
+		p.emit(func() {
+			if n == 0 && m.inHandler {
+				panic(&Error{Code: m.errCode})
+			}
+			m.onError = n
+		})
+		return
+	}
+	sel := p.expression()
+	sub := p.accept("GOSUB")
+	if !sub {
+		p.expect("GOTO")
+	}
+	lines := []int{p.lineNumber()}
+	for p.accept(",") {
+		lines = append(lines, p.lineNumber())
+	}
+	p.emit(func() {
+		i := sel().int()
+		if i < 0 || i > 255 {
+			fail(5)
+		}
+		if i == 0 || i > len(lines) {
+			return
+		}
+		if sub {
+			m.gosub(lines[i-1])
+		} else {
+			m.pc = m.target(lines[i-1])
+		}
+	})
+}
