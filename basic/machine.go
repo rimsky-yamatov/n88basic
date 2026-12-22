@@ -96,6 +96,19 @@ type Machine struct {
 	noteLen           int
 }
 
+// NewMachine returns a powered-on machine. host may be nil.
+func NewMachine(host Host) *Machine {
+	m := &Machine{
+		Screen: NewScreen(), Keys: make(chan Key, 4096), host: host,
+		prog: map[int]string{}, files: map[int]*file{}, dirty: true, contPC: -1,
+		rng: rand.New(rand.NewSource(1)), start: time.Now(),
+		playOctave: 4, tempo: 120, noteLen: 4,
+	}
+	m.clearVars()
+	m.view.clip = m.Screen.fullClip()
+	return m
+}
+
 // changed invalidates everything that depends on the program text.
 func (m *Machine) changed() {
 	m.dirty, m.contPC = true, -1
