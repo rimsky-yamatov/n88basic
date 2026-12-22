@@ -15,6 +15,8 @@ type view struct {
 	screenRelative bool
 }
 
+func (s *Screen) fullClip() rect { return rect{0, 0, ScreenW - 1, s.gh - 1} }
+
 func (v *view) toScreen(x, y float64) (int, int) {
 	c := v.clip
 	if v.hasWindow {
