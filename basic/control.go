@@ -381,3 +381,5 @@ func (p *parser) dimStmt() {
 		}
 	}
 }
+
+func init() { statements["DIM"] = (*parser).dimStmt }
