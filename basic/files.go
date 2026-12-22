@@ -286,3 +286,5 @@ func (p *parser) loadStmt() {
 		panic(endSignal{})
 	})
 }
+
+func init() { statements["LOAD"] = (*parser).loadStmt }
