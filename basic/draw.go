@@ -40,6 +40,10 @@ func (m *Machine) draw(f func(s *Screen, clip rect)) {
 	f(s, m.view.clip)
 }
 
+func (m *Machine) clearGraphics() {
+	m.draw(func(s *Screen, c rect) { s.fillBox(c, c.x0, c.y0, c.x1, c.y1, 0) })
+}
+
 func (p *parser) dot(preset bool) {
 	m := p.m
 	pt := p.coordinate()
