@@ -154,3 +154,37 @@ func parseUsing(format string) []usingPart {
 	}
 	return append(parts, usingPart{literal: lit})
 }
+
+func (p *parser) printUsing(out func() writer) {
+	format := p.expression()
+	if !p.accept(";") {
+		p.expect(",")
+	}
+	var args []expr
+	newline := true
+	for !p.atEnd() {
+		args = append(args, p.expression())
+		newline = !p.accept(";") && !p.accept(",")
+	}
+	p.emit(func() {
+		parts := parseUsing(format().str())
+		if len(parts) < 2 {
+			fail(5)
+		}
+		w, i := out(), 0
+		for _, a := range args {
+			if i == len(parts)-1 {
+				w.write(parts[i].literal)
+				i = 0
+			}
+			w.write(parts[i].literal + parts[i].field(a()))
+			i++
+		}
+		if i == len(parts)-1 {
+			w.write(parts[i].literal)
+		}
+		if newline {
+			w.write("\n")
+		}
+	})
+}
