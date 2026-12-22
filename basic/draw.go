@@ -349,3 +349,8 @@ func (p *parser) windowStmt() {
 }
 
 func init() { statements["WINDOW"] = (*parser).windowStmt }
+
+var drawDirections = map[byte][2]int{
+	'U': {0, -1}, 'D': {0, 1}, 'L': {-1, 0}, 'R': {1, 0},
+	'E': {1, -1}, 'F': {1, 1}, 'G': {-1, 1}, 'H': {-1, -1},
+}
