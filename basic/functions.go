@@ -205,7 +205,7 @@ func (p *parser) systemFunction(name string) expr {
 	case "ERL":
 		return func() Value { return sngVal(float64(m.errLine)) }
 	case "TIME$":
-		return func() Value { return strVal(time.Now().Format("15:04:05")) }
+		return func() Value { return strVal(time.Now().Add(m.clock).Format("15:04:05")) }
 	case "DATE$":
 		return func() Value { return strVal(time.Now().Format("06/01/02")) }
 	case "TIMER":

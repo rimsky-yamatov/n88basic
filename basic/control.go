@@ -123,6 +123,9 @@ func (p *parser) returnStmt() {
 			fail(3)
 		}
 		m.pc, m.gosubStack = m.gosubStack[l-1], m.gosubStack[:l-1]
+		if l == m.ev.active {
+			m.ev.active = 0
+		}
 		if n > 0 {
 			m.pc = m.target(n)
 		}
@@ -280,6 +283,9 @@ func (p *parser) onStmt() {
 			}
 			m.onError = n
 		})
+		return
+	}
+	if p.onEvent() {
 		return
 	}
 	sel := p.expression()

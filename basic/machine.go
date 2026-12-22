@@ -69,6 +69,10 @@ type Machine struct {
 	dataLine map[int]int
 	dataPos  int
 
+	ev      events
+	running atomic.Bool
+	clock   time.Duration // TIME$ offset
+
 	mem     [1 << 20]byte
 	ports   [1 << 16]byte
 	segment int

@@ -75,6 +75,7 @@ func (p *parser) runStmt() {
 		}
 		m.closeAll()
 		m.clearVars()
+		m.resetEvents()
 		m.onError, m.inHandler, m.contPC, m.whileStack = 0, false, -1, nil
 		m.pc = 0
 		if start > 0 {

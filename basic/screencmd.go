@@ -155,6 +155,27 @@ func init() { statements["CONSOLE"] = (*parser).consoleStmt }
 
 func (p *parser) keyStmt() {
 	m := p.m
+	if p.is("ON") || p.is("OFF") || p.is("STOP") {
+		p.next() // KEY ON/OFF: show or hide the key guide
+		show := p.ts[p.pos-1].s == "ON"
+		p.emit(func() {
+			m.Screen.mu.Lock()
+			defer m.Screen.mu.Unlock()
+			m.Screen.showKeys = show
+		})
+		return
+	}
+	if p.is("(") {
+		n := p.args(1, 1)[0]
+		p.switchEvent(func() int {
+			i := n().int()
+			if i < 1 || i > 10 {
+				fail(5)
+			}
+			return i
+		})
+		return
+	}
 	if p.accept("LIST") {
 		p.emit(func() {
 			for i, k := range m.Screen.keys {

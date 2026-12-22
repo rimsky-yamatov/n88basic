@@ -3,6 +3,7 @@ package basic
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // session enters lines and returns the screen text.
@@ -139,5 +140,22 @@ func TestRandomFile(t *testing.T) {
 func TestShiftJIS(t *testing.T) {
 	if got := decodeText([]byte{0x82, 0xa0, 0xb1}); got != "あｱ" {
 		t.Error(got)
+	}
+}
+
+func TestEvents(t *testing.T) {
+	m := NewMachine(nil)
+	for _, l := range []string{"10 on key gosub 100:key(1) on", "20 if f=0 then 20", `30 print "got";f:end`, "100 f=1:return"} {
+		m.Enter(l)
+	}
+	go func() {
+		for !m.running.Load() {
+		}
+		time.Sleep(50 * time.Millisecond)
+		m.Press(Key{Code: KeyF1})
+	}()
+	m.Direct("run")
+	if v := m.vars["F!"]; v == nil || v.N != 1 {
+		t.Error("key event not delivered")
 	}
 }

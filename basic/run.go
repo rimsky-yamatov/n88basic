@@ -22,7 +22,14 @@ func (m *Machine) step() (signal any) {
 	}()
 	for n := 0; m.pc < len(m.code); n++ {
 		if m.brk.Load() {
-			return stopSignal{}
+			if m.ev.enabled.Load()&(1<<eventStop) == 0 || m.ev.line[eventStop] == 0 {
+				return stopSignal{}
+			}
+			m.brk.Store(false)
+			m.ev.pending.Or(1 << eventStop)
+		}
+		if m.ev.enabled.Load() != 0 {
+			m.dispatch()
 		}
 		if n%5000 == 4999 {
 			runtime.Gosched()
@@ -67,6 +74,8 @@ func (m *Machine) message(s string) {
 
 // execute runs from the current pc and reports errors and breaks.
 func (m *Machine) execute() {
+	m.running.Store(true)
+	defer m.running.Store(false)
 	for {
 		switch s := m.step().(type) {
 		case nil, endSignal:
