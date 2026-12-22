@@ -200,3 +200,12 @@ type picture struct {
 	w, h int
 	pix  []uint8
 }
+
+func (p *parser) arrayName() string {
+	t := p.next()
+	if t.k != tWord {
+		fail(2)
+	}
+	name, _ := p.m.varType(t.s)
+	return name
+}
