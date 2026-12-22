@@ -235,3 +235,5 @@ func (p *parser) inputStmt() {
 		}
 	})
 }
+
+func init() { statements["INPUT"] = (*parser).inputStmt }
