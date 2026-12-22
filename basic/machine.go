@@ -77,6 +77,7 @@ type Machine struct {
 	ports   [1 << 16]byte
 	segment int
 
+	common     map[string]bool
 	vars       map[string]*Value
 	arrays     map[string]*array
 	fns        map[string]*userFn

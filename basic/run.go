@@ -98,6 +98,11 @@ func (m *Machine) execute() {
 			m.compile()
 			m.clearVars()
 			m.pc = 0
+		case chainSignal:
+			if err := m.chain(s); err != nil {
+				m.message(err.Error())
+				return
+			}
 		case *Error:
 			s.Line = m.currentLine()
 			if !m.handle(s) {

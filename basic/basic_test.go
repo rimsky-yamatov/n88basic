@@ -159,3 +159,8 @@ func TestEvents(t *testing.T) {
 		t.Error("key event not delivered")
 	}
 }
+
+func TestChain(t *testing.T) {
+	t.Chdir(t.TempDir())
+	expect(t, " 5  0", "10 print a;b", `save "two"`, "new", "10 common a:a=5:b=6", `20 chain "two"`, "run")
+}
