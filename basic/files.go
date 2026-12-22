@@ -1,10 +1,20 @@
 package basic
 
 import (
+	"errors"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 )
+
+type file struct {
+	w    *os.File // nil when reading
+	data []rune
+	pos  int
+	col  int
+}
 
 func fileName(name, ext string) string {
 	if i := strings.IndexByte(name, ':'); i == 1 && isDigit(name[0]) {
@@ -19,6 +29,67 @@ func fileName(name, ext string) string {
 	return name
 }
 
+func (m *Machine) file(n int) *file {
+	f := m.files[n]
+	if f == nil {
+		fail(52)
+	}
+	return f
+}
+
+func (f *file) eof() bool { return f.pos >= len(f.data) }
+
+func (f *file) line() string {
+	if f.w != nil {
+		fail(54)
+	}
+	if f.eof() {
+		fail(62)
+	}
+	start := f.pos
+	for f.pos < len(f.data) && f.data[f.pos] != '\n' {
+		f.pos++
+	}
+	s := string(f.data[start:f.pos])
+	f.pos++
+	return strings.TrimSuffix(s, "\r")
+}
+
+func (m *Machine) closeFile(n int) {
+	if f := m.files[n]; f != nil && f.w != nil {
+		f.w.Close()
+	}
+	delete(m.files, n)
+}
+
+func (m *Machine) closeAll() {
+	for n := range m.files {
+		m.closeFile(n)
+	}
+}
+
+func (m *Machine) readProgram(name string) (map[int]string, error) {
+	b, err := os.ReadFile(fileName(name, ".bas"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, &Error{Code: 53}
+	} else if err != nil {
+		return nil, &Error{Code: 57}
+	}
+	lines := map[int]string{}
+	for _, l := range strings.Split(strings.TrimPrefix(string(b), "\ufeff"), "\n") {
+		l = strings.Trim(l, " \t\r\x1a")
+		if l == "" {
+			continue
+		}
+		n, text, ok := splitLine(l)
+		if !ok {
+			return nil, &Error{Code: 2}
+		}
+		lines[n] = normalize(text)
+	}
+	return lines, nil
+}
+
 // splitLine separates a leading line number from the rest of the line.
 func splitLine(l string) (int, string, bool) {
 	i := 0
@@ -30,4 +101,17 @@ func splitLine(l string) (int, string, bool) {
 		return 0, "", false
 	}
 	return n, strings.TrimPrefix(l[i:], " "), true
+}
+
+// Load replaces the program with the file's contents.
+func (m *Machine) Load(name string) error {
+	lines, err := m.readProgram(name)
+	if err != nil {
+		return err
+	}
+	m.closeAll()
+	m.prog = lines
+	m.clearVars()
+	m.changed()
+	return nil
 }

@@ -1,0 +1,47 @@
+package basic
+
+import (
+	"strings"
+)
+
+// normalize upper-cases a program line outside strings, comments and DATA, as LIST shows it.
+func normalize(line string) string {
+	var out strings.Builder
+	inStr, data := false, false
+	for i := 0; i < len(line); i++ {
+		c := line[i]
+		switch {
+		case c == '"':
+			inStr = !inStr
+		case inStr:
+		case c == '\'':
+			out.WriteString(line[i:])
+			return out.String()
+		case c == ':':
+			data = false
+		case data:
+		case c == '?':
+			out.WriteString("PRINT")
+			if i+1 < len(line) && line[i+1] != ' ' {
+				out.WriteByte(' ')
+			}
+			continue
+		case isLetter(c):
+			j := i
+			for j < len(line) && (isLetter(line[j]) || isDigit(line[j]) || line[j] == '.') {
+				j++
+			}
+			w := strings.ToUpper(line[i:j])
+			out.WriteString(w)
+			i = j - 1
+			if w == "REM" {
+				out.WriteString(line[j:])
+				return out.String()
+			}
+			data = w == "DATA"
+			continue
+		}
+		out.WriteByte(c)
+	}
+	return out.String()
+}

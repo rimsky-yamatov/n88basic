@@ -1,5 +1,11 @@
 package basic
 
+import (
+	"math/rand"
+	"sync/atomic"
+	"time"
+)
+
 // Key is one keystroke sent to the machine. R is set for characters, Code for other keys.
 type Key struct {
 	R    rune
@@ -15,7 +21,64 @@ type Host interface {
 	Quit()
 }
 
+type instr struct {
+	line int
+	mark byte // 'F' FOR, 'N' NEXT, 'W' WHILE, 'E' WEND
+	fn   func()
+}
+
 type dataItem struct {
 	s      string
 	quoted bool
+}
+
+// Machine is a BASIC computer: program, variables, screen and keyboard.
+type Machine struct {
+	Screen *Screen
+	Keys   chan Key
+	host   Host
+	brk    atomic.Bool
+
+	prog     map[int]string
+	code     []instr
+	progLen  int
+	lineAt   map[int]int
+	dirty    bool
+	pc       int
+	contPC   int
+	data     []dataItem
+	dataLine map[int]int
+	dataPos  int
+
+	vars       map[string]*Value
+	arrays     map[string]*array
+	fns        map[string]*userFn
+	defType    [26]byte
+	base       int
+	depth      int
+	forStack   []forFrame
+	gosubStack []int
+	whileStack []int
+
+	onError           int
+	inHandler         bool
+	errCode, errLine  int
+	resumePC          int
+	trace             bool
+	view              view
+	lastX, lastY      float64
+	files             map[int]*file
+	rng               *rand.Rand
+	lastRnd           float64
+	start             time.Time
+	auto, autoStep    int
+	lastLine          int
+	insert            bool
+	playOctave, tempo int
+	noteLen           int
+}
+
+// changed invalidates everything that depends on the program text.
+func (m *Machine) changed() {
+	m.dirty, m.contPC = true, -1
 }

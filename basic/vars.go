@@ -6,3 +6,14 @@ type array struct {
 	base int
 	img  *picture // set by GET@
 }
+
+func (m *Machine) clearVars() {
+	m.vars = map[string]*Value{}
+	m.arrays = map[string]*array{}
+	m.fns = map[string]*userFn{}
+	m.forStack, m.gosubStack = nil, nil
+	m.dataPos, m.base = 0, 0
+	for i := range m.defType {
+		m.defType[i] = '!'
+	}
+}
