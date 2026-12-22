@@ -70,3 +70,14 @@ func lexString(src string, i int) (token, int) {
 	}
 	return token{k: tStr, s: src[i+1 : i+1+j]}, i + j + 2
 }
+
+func lexWord(src string, i int) (token, int) {
+	j := i
+	for j < len(src) && (isLetter(src[j]) || isDigit(src[j]) || src[j] == '.') {
+		j++
+	}
+	if j < len(src) && strings.IndexByte("$%!#", src[j]) >= 0 {
+		j++
+	}
+	return token{k: tWord, s: strings.ToUpper(src[i:j])}, j
+}
