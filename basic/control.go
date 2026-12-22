@@ -437,3 +437,30 @@ func (p *parser) dataStmt() {
 }
 
 func init() { statements["DATA"] = (*parser).dataStmt }
+
+func (p *parser) readStmt() {
+	m := p.m
+	for {
+		r := p.reference()
+		p.emit(func() {
+			if m.dataPos >= len(m.data) {
+				fail(4)
+			}
+			item := m.data[m.dataPos]
+			m.dataPos++
+			v := r()
+			if v.T == '$' {
+				v.S = item.s
+				return
+			}
+			n, used := parseNumber(item.s)
+			if used != len(item.s) || item.quoted {
+				fail(2)
+			}
+			*v = coerce(n, v.T)
+		})
+		if !p.accept(",") {
+			return
+		}
+	}
+}
