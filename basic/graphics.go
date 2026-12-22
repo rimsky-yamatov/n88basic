@@ -1,5 +1,9 @@
 package basic
 
+import (
+	"math"
+)
+
 type rect struct{ x0, y0, x1, y1 int }
 
 // view is the VIEW/WINDOW coordinate state.
@@ -9,6 +13,17 @@ type view struct {
 	wx0, wy0       float64
 	wx1, wy1       float64
 	screenRelative bool
+}
+
+func (v *view) toScreen(x, y float64) (int, int) {
+	c := v.clip
+	if v.hasWindow {
+		x = float64(c.x0) + (x-v.wx0)*float64(c.x1-c.x0)/(v.wx1-v.wx0)
+		y = float64(c.y0) + (y-v.wy0)*float64(c.y1-c.y0)/(v.wy1-v.wy0)
+	} else if !v.screenRelative {
+		x, y = x+float64(c.x0), y+float64(c.y0)
+	}
+	return int(math.Floor(x + 0.5)), int(math.Floor(y + 0.5))
 }
 
 func (s *Screen) plot(c rect, x, y int, col uint8) {
