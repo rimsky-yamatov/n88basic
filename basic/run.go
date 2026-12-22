@@ -9,6 +9,8 @@ type stopSignal struct{}
 
 type endSignal struct{}
 
+type runSignal struct{ name string }
+
 // step executes instructions until the end, a signal or an error.
 func (m *Machine) step() (signal any) {
 	defer func() {
