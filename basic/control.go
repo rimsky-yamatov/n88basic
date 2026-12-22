@@ -574,3 +574,5 @@ func (p *parser) optionStmt() {
 		m.base = n
 	})
 }
+
+func init() { statements["OPTION"] = (*parser).optionStmt }
