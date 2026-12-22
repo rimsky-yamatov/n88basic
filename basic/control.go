@@ -528,3 +528,28 @@ func (p *parser) defStmt() {
 }
 
 func init() { statements["DEF"] = (*parser).defStmt }
+
+// defTypes compiles DEFINT, DEFSNG, DEFDBL and DEFSTR.
+func (p *parser) defTypes(typ byte) {
+	m := p.m
+	for {
+		a := p.next().s
+		b := a
+		if p.accept("-") {
+			b = p.next().s
+		}
+		if len(a) != 1 || len(b) != 1 || a[0] < 'A' || b[0] > 'Z' {
+			fail(2)
+		}
+		set := func() {
+			for c := a[0]; c <= b[0]; c++ {
+				m.defType[c-'A'] = typ
+			}
+		}
+		set() // takes effect for the lines compiled after this one
+		p.emit(set)
+		if !p.accept(",") {
+			return
+		}
+	}
+}
