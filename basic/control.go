@@ -484,3 +484,16 @@ func (p *parser) restoreStmt() {
 }
 
 func init() { statements["RESTORE"] = (*parser).restoreStmt }
+
+func (p *parser) swapStmt() {
+	a := p.reference()
+	p.expect(",")
+	b := p.reference()
+	p.emit(func() {
+		x, y := a(), b()
+		if x.T != y.T {
+			fail(13)
+		}
+		*x, *y = *y, *x
+	})
+}
