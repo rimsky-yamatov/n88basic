@@ -207,3 +207,11 @@ func (s *Screen) moveCursor(dx, dy int) {
 	p = max(0, min(p, (s.top+s.height)*s.cols-1))
 	s.cy, s.cx = p/s.cols, p%s.cols
 }
+
+// lastRow returns the final row of the logical line containing row y.
+func (s *Screen) lastRow(y int) int {
+	for y < s.top+s.height-1 && s.wrap[y] {
+		y++
+	}
+	return y
+}
