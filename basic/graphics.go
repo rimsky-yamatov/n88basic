@@ -91,3 +91,11 @@ func (s *Screen) fillBox(c rect, x0, y0, x1, y1 int, col uint8) {
 		}
 	}
 }
+
+// inArc reports whether angle a lies between from and to, counterclockwise.
+func inArc(a, from, to float64) bool {
+	if from <= to {
+		return a >= from && a <= to
+	}
+	return a >= from || a <= to
+}
