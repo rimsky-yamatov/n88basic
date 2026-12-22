@@ -66,3 +66,42 @@ func (m *Machine) message(s string) {
 	}
 	m.Screen.Print(s + "\n")
 }
+
+// execute runs from the current pc and reports errors and breaks.
+func (m *Machine) execute() {
+	for {
+		switch s := m.step().(type) {
+		case nil, endSignal:
+			return
+		case stopSignal:
+			m.brk.Store(false)
+			line := m.currentLine()
+			if line > 0 {
+				m.contPC = m.pc
+				m.message(fmt.Sprintf("Break in %d", line))
+			} else {
+				m.message("Break")
+			}
+			return
+		case runSignal:
+			if err := m.Load(s.name); err != nil {
+				m.message(err.Error())
+				return
+			}
+			m.compile()
+			m.clearVars()
+			m.pc = 0
+		case *Error:
+			s.Line = m.currentLine()
+			if !m.handle(s) {
+				if s.Line > 0 {
+					m.lastLine = s.Line
+				}
+				m.message(s.Error())
+				return
+			}
+		default:
+			panic(s)
+		}
+	}
+}
