@@ -42,4 +42,10 @@ func square(notes []basic.Note) []byte {
 	return out
 }
 
+// Play implements basic.Host.
+func (a *app) Play(notes []basic.Note) {
+	a.play = a.audio.NewPlayerFromBytes(square(notes))
+	a.play.Play()
+}
+
 func main() {}
