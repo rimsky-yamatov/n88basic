@@ -83,3 +83,13 @@ func (p *parser) runStmt() {
 }
 
 func init() { statements["RUN"] = (*parser).runStmt }
+
+func (p *parser) contStmt() {
+	m := p.m
+	p.emit(func() {
+		if m.contPC < 0 || m.contPC > m.progLen {
+			fail(17)
+		}
+		m.pc = m.contPC
+	})
+}
