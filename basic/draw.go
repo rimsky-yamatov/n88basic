@@ -252,3 +252,31 @@ func combine(mode string, old, new uint8) uint8 {
 	}
 	return new
 }
+
+func (p *parser) putStmt() {
+	m := p.m
+	p.accept("@")
+	at := p.coordinate()
+	p.expect(",")
+	name := p.arrayName()
+	mode := "XOR"
+	if p.accept(",") {
+		mode = p.next().s
+	}
+	p.emit(func() {
+		x0, y0 := m.device(at)
+		arr := m.arrays[name]
+		if arr == nil || arr.img == nil {
+			fail(5)
+		}
+		img := arr.img
+		m.draw(func(s *Screen, clip rect) {
+			for i, c := range img.pix {
+				x, y := x0+i%img.w, y0+i/img.w
+				if old := s.pixel(x, y); old >= 0 {
+					s.plot(clip, x, y, combine(mode, uint8(old), c))
+				}
+			}
+		})
+	})
+}
