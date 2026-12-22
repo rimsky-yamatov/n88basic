@@ -555,3 +555,5 @@ func (p *parser) defTypes(typ byte) {
 }
 
 func init() { statements["DEFINT"] = func(p *parser) { p.defTypes('%') } }
+
+func init() { statements["DEFSNG"] = func(p *parser) { p.defTypes('!') } }
