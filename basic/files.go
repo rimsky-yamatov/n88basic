@@ -258,3 +258,12 @@ func raise(err error) {
 	}
 	fsFail(err)
 }
+
+func (p *parser) saveStmt() {
+	m := p.m
+	name := p.expression()
+	if p.accept(",") {
+		p.next()
+	}
+	p.emit(func() { raise(m.Save(name().str())) })
+}
