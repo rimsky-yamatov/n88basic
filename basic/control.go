@@ -74,3 +74,5 @@ func (p *parser) gotoLine(n int) {
 	m := p.m
 	p.emit(func() { m.pc = m.target(n) })
 }
+
+func (p *parser) gotoStmt() { p.gotoLine(p.lineNumber()) }
