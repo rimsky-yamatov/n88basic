@@ -111,3 +111,5 @@ func (p *parser) printStmt() {
 }
 
 func init() { statements["PRINT"] = (*parser).printStmt }
+
+func init() { statements["LPRINT"] = (*parser).printStmt }
