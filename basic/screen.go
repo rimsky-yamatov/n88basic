@@ -73,6 +73,13 @@ func (s *Screen) clearText() {
 	s.cx, s.cy = 0, s.top
 }
 
+// ClearText clears the scroll region and homes the cursor.
+func (s *Screen) ClearText() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.clearText()
+}
+
 func (s *Screen) scroll() {
 	end := s.top + s.height - 1
 	for y := s.top; y < end; y++ {
