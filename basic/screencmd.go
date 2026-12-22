@@ -148,3 +148,5 @@ func (p *parser) consoleStmt() {
 		s.cy = max(s.top, min(s.cy, s.top+s.height-1))
 	})
 }
+
+func init() { statements["CONSOLE"] = (*parser).consoleStmt }
