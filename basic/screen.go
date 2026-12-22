@@ -105,3 +105,10 @@ func (s *Screen) Print(str string) {
 		}
 	}
 }
+
+// Cursor returns the cursor column and row.
+func (s *Screen) Cursor() (int, int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.cx, s.cy
+}
