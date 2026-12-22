@@ -42,6 +42,13 @@ func (s *Screen) clearRow(y int) {
 	s.wrap[y] = false
 }
 
+func (s *Screen) clearText() {
+	for y := s.top; y < s.top+s.height; y++ {
+		s.clearRow(y)
+	}
+	s.cx, s.cy = 0, s.top
+}
+
 func (s *Screen) scroll() {
 	end := s.top + s.height - 1
 	for y := s.top; y < end; y++ {
