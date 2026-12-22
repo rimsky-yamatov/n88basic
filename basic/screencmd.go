@@ -95,3 +95,13 @@ func (m *Machine) setMode(mode int) {
 	s.mu.Unlock()
 	m.view = view{clip: clip}
 }
+
+func (p *parser) screenStmt() {
+	m := p.m
+	a := p.list(4)
+	p.emit(func() {
+		if a[0] != nil {
+			m.setMode(a[0]().int())
+		}
+	})
+}
