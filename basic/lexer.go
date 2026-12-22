@@ -93,3 +93,58 @@ func rawData(src string, i int) (token, int) {
 	}
 	return token{k: tRaw, s: src[i:j]}, j
 }
+
+// lex splits a line into tokens.
+func lex(src string) []token {
+	var ts []token
+	for i := 0; i < len(src); {
+		c := src[i]
+		var t token
+		switch {
+		case c == ' ' || c == '\t':
+			i++
+			continue
+		case c == '\'':
+			return append(ts, token{k: tOp, s: "'"}, token{k: tEOL})
+		case c == '"':
+			t, i = lexString(src, i)
+		case isDigit(c) || c == '.' || c == '&':
+			v, n := parseNumber(src[i:])
+			if n == 0 {
+				fail(2)
+			}
+			t, i = token{k: tNum, s: src[i : i+n], val: v}, i+n
+		case isLetter(c):
+			t, i = lexWord(src, i)
+			if t.s == "REM" {
+				return append(ts, t, token{k: tEOL})
+			}
+			if t.s == "DATA" {
+				var d token
+				d, i = rawData(src, i)
+				ts = append(ts, t, d)
+				continue
+			}
+		default:
+			n := 1
+			if i+1 < len(src) {
+				switch src[i : i+2] {
+				case "<=", ">=", "<>", "=<", "=>", "><":
+					n = 2
+				}
+			}
+			s := src[i : i+n]
+			switch s {
+			case "=<":
+				s = "<="
+			case "=>":
+				s = ">="
+			case "><":
+				s = "<>"
+			}
+			t, i = token{k: tOp, s: s}, i+n
+		}
+		ts = append(ts, t)
+	}
+	return append(ts, token{k: tEOL})
+}
