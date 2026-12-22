@@ -113,4 +113,7 @@ func (a *app) Draw(dst *ebiten.Image) {
 	dst.DrawImage(a.img, nil)
 }
 
+// Layout implements ebiten.Game.
+func (a *app) Layout(int, int) (int, int) { return basic.ScreenW, basic.ScreenH }
+
 func main() {}
