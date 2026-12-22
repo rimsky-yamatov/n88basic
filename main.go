@@ -19,4 +19,7 @@ type app struct {
 	frame int
 }
 
+// Quit implements basic.Host.
+func (a *app) Quit() { close(a.quit) }
+
 func main() {}
