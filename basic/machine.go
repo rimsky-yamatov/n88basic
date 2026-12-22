@@ -109,6 +109,15 @@ func NewMachine(host Host) *Machine {
 	return m
 }
 
+// Break asks the running program to stop.
+func (m *Machine) Break() {
+	m.brk.Store(true)
+	select {
+	case m.Keys <- Key{Code: KeyBreak}:
+	default:
+	}
+}
+
 // changed invalidates everything that depends on the program text.
 func (m *Machine) changed() {
 	m.dirty, m.contPC = true, -1
