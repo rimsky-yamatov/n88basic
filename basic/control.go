@@ -590,3 +590,5 @@ func (p *parser) clearStmt() {
 		m.onError, m.inHandler = 0, false
 	})
 }
+
+func init() { statements["CLEAR"] = (*parser).clearStmt }
