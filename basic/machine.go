@@ -5,3 +5,6 @@ type Key struct {
 	R    rune
 	Code int
 }
+
+// Note is a tone (Freq 0 is a rest) lasting Dur seconds.
+type Note struct{ Freq, Dur float64 }
