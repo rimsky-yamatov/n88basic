@@ -4,6 +4,7 @@ package main
 import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/audio"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/rimsky-yamatov/n88basic/basic"
 	"math"
 )
@@ -59,6 +60,12 @@ var specialKeys = map[ebiten.Key]int{
 	ebiten.KeyF4: basic.KeyF1 + 3, ebiten.KeyF5: basic.KeyF1 + 4, ebiten.KeyF6: basic.KeyF1 + 5,
 	ebiten.KeyF7: basic.KeyF1 + 6, ebiten.KeyF8: basic.KeyF1 + 7, ebiten.KeyF9: basic.KeyF1 + 8,
 	ebiten.KeyF10: basic.KeyF1 + 9,
+}
+
+// repeating reports a key press, including auto repeat.
+func repeating(k ebiten.Key) bool {
+	d := inpututil.KeyPressDuration(k)
+	return d == 1 || d > 30 && d%3 == 0
 }
 
 func main() {}
