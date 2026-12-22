@@ -2,11 +2,14 @@
 package main
 
 import (
+	"flag"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/audio"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/rimsky-yamatov/n88basic/basic"
+	"log"
 	"math"
+	"os"
 )
 
 const sampleRate = 44100
@@ -116,4 +119,34 @@ func (a *app) Draw(dst *ebiten.Image) {
 // Layout implements ebiten.Game.
 func (a *app) Layout(int, int) (int, int) { return basic.ScreenW, basic.ScreenH }
 
-func main() {}
+func main() {
+	scale := flag.Float64("scale", 2, "window scale")
+	run := flag.Bool("run", false, "run the given program at start")
+	flag.Parse()
+	a := &app{
+		img:   ebiten.NewImage(basic.ScreenW, basic.ScreenH),
+		pix:   make([]byte, basic.ScreenW*basic.ScreenH*4),
+		quit:  make(chan struct{}),
+		audio: audio.NewContext(sampleRate),
+	}
+	a.m = basic.NewMachine(a)
+	a.m.Banner()
+	name := flag.Arg(0)
+	go func() {
+		if name != "" {
+			if err := a.m.Load(name); err != nil {
+				a.m.Screen.Print(err.Error() + "\n")
+			} else if *run {
+				a.m.Enter("RUN")
+			}
+		}
+		a.m.Loop()
+	}()
+	ebiten.SetWindowTitle("N88-BASIC")
+	ebiten.SetWindowSize(int(basic.ScreenW**scale), int(basic.ScreenH**scale))
+	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
+	if err := ebiten.RunGame(a); err != nil {
+		log.Print(err)
+		os.Exit(1)
+	}
+}
