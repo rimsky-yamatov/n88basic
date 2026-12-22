@@ -261,3 +261,5 @@ func (p *parser) wendStmt() {
 		m.pc = m.whileStack[l-1]
 	})
 }
+
+func init() { statements["WEND"] = (*parser).wendStmt }
