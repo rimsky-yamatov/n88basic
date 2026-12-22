@@ -324,3 +324,5 @@ func (p *parser) renameStmt() {
 		fsFail(os.Rename(fileName(from().str(), ""), dst))
 	})
 }
+
+func init() { statements["NAME"] = (*parser).renameStmt }
