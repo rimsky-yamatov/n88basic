@@ -152,6 +152,20 @@ func (s *Screen) Locate(x, y int) {
 	s.cy = max(0, min(y, rows-1))
 }
 
+func (s *Screen) cells(y, from, to int) string {
+	var out []rune
+	for x := from; x < to; x++ {
+		switch r := s.text[y][x].r; r {
+		case -1:
+		case 0:
+			out = append(out, ' ')
+		default:
+			out = append(out, r)
+		}
+	}
+	return string(out)
+}
+
 func trimRight(s string) string {
 	for len(s) > 0 && s[len(s)-1] == ' ' {
 		s = s[:len(s)-1]
