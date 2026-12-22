@@ -354,3 +354,5 @@ func (p *parser) filesStmt() {
 		m.message(strconv.Itoa(len(entries)) + " file(s)")
 	})
 }
+
+func init() { statements["FILES"] = (*parser).filesStmt }
