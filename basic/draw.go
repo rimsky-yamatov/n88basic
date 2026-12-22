@@ -236,3 +236,5 @@ func (p *parser) getStmt() {
 		arr.img = img
 	})
 }
+
+func init() { statements["GET"] = (*parser).getStmt }
