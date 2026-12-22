@@ -49,6 +49,18 @@ func (p *parser) atEnd() bool {
 	return p.peek().k == tEOL || p.is(":") || p.is("ELSE") || p.is("'")
 }
 
+// lineNumber reads a line number operand.
+func (p *parser) lineNumber() int {
+	t := p.next()
+	if t.k == tOp && t.s == "*" {
+		fail(2)
+	}
+	if t.k != tNum {
+		fail(2)
+	}
+	return int(t.val.N)
+}
+
 // args parses "(a, b, ...)" with between lo and hi arguments.
 func (p *parser) args(lo, hi int) []expr {
 	p.expect("(")
