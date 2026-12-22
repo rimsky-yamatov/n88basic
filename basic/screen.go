@@ -49,3 +49,13 @@ func (s *Screen) scroll() {
 	}
 	s.clearRow(end)
 }
+
+func (s *Screen) newline() {
+	s.cx = 0
+	if s.cy >= s.top+s.height-1 {
+		s.scroll()
+		s.cy = s.top + s.height - 1
+		return
+	}
+	s.cy++
+}
