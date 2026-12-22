@@ -75,3 +75,17 @@ func TestListRenumDelete(t *testing.T) {
 func TestBreakAndCont(t *testing.T) {
 	expect(t, "Break in 20\nOk\nafter", "10 a=1", "20 stop", `30 print "after"`, "run", "cont")
 }
+
+func TestScreenEditor(t *testing.T) {
+	m := NewMachine(nil)
+	m.Screen.Print("10 PRINT 1")
+	m.editKey(Key{Code: KeyLeft})
+	m.editKey(Key{R: '2'})
+	if !m.editKey(Key{Code: KeyEnter}) {
+		t.Fatal("no enter")
+	}
+	m.Enter(m.Screen.logicalLine())
+	if m.prog[10] != "PRINT 2" {
+		t.Error(m.prog)
+	}
+}
