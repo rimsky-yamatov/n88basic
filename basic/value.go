@@ -48,3 +48,24 @@ func (v Value) int() int {
 	}
 	return int(n)
 }
+
+// coerce converts v to the variable type t.
+func coerce(v Value, t byte) Value {
+	if t == '$' {
+		return strVal(v.str())
+	}
+	n := v.num()
+	switch t {
+	case '%':
+		n = math.Floor(n + 0.5)
+		if n < -32768 || n > 32767 {
+			fail(6)
+		}
+	case '!':
+		if math.Abs(n) > math.MaxFloat32 {
+			fail(6)
+		}
+		n = float64(float32(n))
+	}
+	return Value{T: t, N: n}
+}
