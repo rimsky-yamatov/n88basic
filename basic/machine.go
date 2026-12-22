@@ -12,6 +12,24 @@ type Key struct {
 	Code int
 }
 
+// Special key codes.
+const (
+	KeyEnter = iota + 1
+	KeyBackspace
+	KeyDelete
+	KeyInsert
+	KeyLeft
+	KeyRight
+	KeyUp
+	KeyDown
+	KeyHome
+	KeyClear
+	KeyEnd
+	KeyTab
+	KeyBreak
+	KeyF1 // F1..F10 are consecutive
+)
+
 // Note is a tone (Freq 0 is a rest) lasting Dur seconds.
 type Note struct{ Freq, Dur float64 }
 
