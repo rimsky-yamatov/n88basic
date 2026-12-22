@@ -383,3 +383,19 @@ func (p *parser) dimStmt() {
 }
 
 func init() { statements["DIM"] = (*parser).dimStmt }
+
+func (p *parser) eraseStmt() {
+	m := p.m
+	for {
+		name, _ := m.varType(p.next().s + "")
+		p.emit(func() {
+			if m.arrays[name] == nil {
+				fail(5)
+			}
+			delete(m.arrays, name)
+		})
+		if !p.accept(",") {
+			return
+		}
+	}
+}
