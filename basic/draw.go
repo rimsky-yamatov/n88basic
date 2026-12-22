@@ -209,3 +209,30 @@ func (p *parser) arrayName() string {
 	name, _ := p.m.varType(t.s)
 	return name
 }
+
+func (p *parser) getStmt() {
+	m := p.m
+	p.accept("@")
+	a := p.coordinate()
+	p.expect("-")
+	b := p.coordinate()
+	p.expect(",")
+	name := p.arrayName()
+	p.emit(func() {
+		x0, y0 := m.device(a)
+		x1, y1 := m.device(b)
+		arr := m.arrays[name]
+		if arr == nil || x1 < x0 || y1 < y0 || x1-x0 >= ScreenW || y1-y0 >= ScreenH {
+			fail(5)
+		}
+		img := &picture{w: x1 - x0 + 1, h: y1 - y0 + 1}
+		m.draw(func(s *Screen, _ rect) {
+			for y := y0; y <= y1; y++ {
+				for x := x0; x <= x1; x++ {
+					img.pix = append(img.pix, uint8(max(s.pixel(x, y), 0)))
+				}
+			}
+		})
+		arr.img = img
+	})
+}
