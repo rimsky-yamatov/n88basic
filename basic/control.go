@@ -622,3 +622,5 @@ func (p *parser) sleepStmt() {
 	e := p.expression()
 	p.emit(func() { m.sleep(e().num()) })
 }
+
+func init() { statements["SLEEP"] = (*parser).sleepStmt }
