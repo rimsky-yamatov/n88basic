@@ -104,3 +104,24 @@ func (m *Machine) editKey(k Key) bool {
 	}
 	return false
 }
+
+// readLine lets the user edit and returns the text typed after the prompt.
+func (m *Machine) readLine() string {
+	x, y := m.Screen.Cursor()
+	m.Screen.mu.Lock()
+	prefix := m.Screen.cells(y, 0, x)
+	m.Screen.mu.Unlock()
+	m.Screen.setCursorVisible(true)
+	defer m.Screen.setCursorVisible(false)
+	for {
+		k := <-m.Keys
+		if k.Code == KeyBreak {
+			panic(stopSignal{})
+		}
+		if m.editKey(k) {
+			line := m.Screen.logicalLine()
+			m.Screen.Print("\n")
+			return strings.TrimPrefix(line, prefix)
+		}
+	}
+}
