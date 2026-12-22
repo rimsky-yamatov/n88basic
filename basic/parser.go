@@ -12,3 +12,9 @@ type parser struct {
 }
 
 func (p *parser) peek() token { return p.ts[p.pos] }
+
+// is reports whether the next token is the given word or operator.
+func (p *parser) is(s string) bool {
+	t := p.peek()
+	return (t.k == tWord || t.k == tOp) && t.s == s
+}
