@@ -615,3 +615,10 @@ func (m *Machine) sleep(seconds float64) {
 		time.Sleep(min(time.Until(end), 10*time.Millisecond))
 	}
 }
+
+// sleepStmt is an extension: SLEEP seconds.
+func (p *parser) sleepStmt() {
+	m := p.m
+	e := p.expression()
+	p.emit(func() { m.sleep(e().num()) })
+}
