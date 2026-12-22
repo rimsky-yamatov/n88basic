@@ -256,3 +256,5 @@ func (p *parser) renumStmt() {
 		panic(endSignal{})
 	})
 }
+
+func init() { statements["RENUM"] = (*parser).renumStmt }
