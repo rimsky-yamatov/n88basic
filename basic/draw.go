@@ -174,6 +174,25 @@ func (p *parser) circleStmt() {
 
 func init() { statements["CIRCLE"] = (*parser).circleStmt }
 
+func (p *parser) paintStmt() {
+	m := p.m
+	pt := p.coordinate()
+	var a []expr
+	if p.accept(",") {
+		a = p.list(2)
+	}
+	a = append(a, nil, nil)
+	p.emit(func() {
+		x, y := m.device(pt)
+		c := m.graphicColor(a[0])
+		border := c
+		if a[1] != nil {
+			border = m.graphicColor(a[1])
+		}
+		m.draw(func(s *Screen, clip rect) { s.paint(clip, x, y, c, border) })
+	})
+}
+
 // picture is a block saved by GET@ and kept on the array.
 type picture struct {
 	w, h int
