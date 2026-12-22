@@ -6,6 +6,13 @@ type forFrame struct {
 	body        int
 }
 
+func (f forFrame) done() bool {
+	if f.step >= 0 {
+		return f.v.N > f.limit
+	}
+	return f.v.N < f.limit
+}
+
 func (p *parser) letStmt() {
 	if p.is("MID$") {
 		p.next()
