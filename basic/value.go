@@ -131,3 +131,15 @@ func formatNumber(v Value) string {
 	}
 	return mant + exp + sg + es
 }
+
+// display is the text PRINT writes for v.
+func display(v Value) string {
+	if v.T == '$' {
+		return v.S
+	}
+	s := formatNumber(v)
+	if v.N >= 0 {
+		s = " " + s
+	}
+	return s + " "
+}
