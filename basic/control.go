@@ -87,3 +87,8 @@ func (m *Machine) gosub(line int) {
 	m.gosubStack = append(m.gosubStack, m.pc)
 	m.pc = i
 }
+
+func (p *parser) gosubStmt() {
+	n, m := p.lineNumber(), p.m
+	p.emit(func() { m.gosub(n) })
+}
