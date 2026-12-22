@@ -304,3 +304,8 @@ func (p *parser) mergeStmt() {
 }
 
 func init() { statements["MERGE"] = (*parser).mergeStmt }
+
+func (p *parser) killStmt() {
+	name := p.expression()
+	p.emit(func() { fsFail(os.Remove(fileName(name().str(), ""))) })
+}
