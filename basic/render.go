@@ -34,3 +34,14 @@ func (s *Screen) renderGlyph(dst []byte, r rune, px, py, sx int, color uint8) {
 		}
 	}
 }
+
+func (s *Screen) renderText(dst []byte) {
+	sx := 80 / s.cols
+	for y := 0; y < rows; y++ {
+		for x := 0; x < s.cols; x++ {
+			if c := s.text[y][x]; c.r > 0 {
+				s.renderGlyph(dst, c.r, x*8*sx, y*16, sx, c.color)
+			}
+		}
+	}
+}
