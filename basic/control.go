@@ -196,3 +196,5 @@ func (p *parser) forStmt() {
 		m.forStack = append(m.forStack, f)
 	})
 }
+
+func init() { statements["FOR"] = (*parser).forStmt }
