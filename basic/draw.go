@@ -280,3 +280,5 @@ func (p *parser) putStmt() {
 		})
 	})
 }
+
+func init() { statements["PUT"] = (*parser).putStmt }
