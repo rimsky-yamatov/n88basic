@@ -76,3 +76,5 @@ func (p *parser) colorStmt() {
 		}
 	})
 }
+
+func init() { statements["COLOR"] = (*parser).colorStmt }
