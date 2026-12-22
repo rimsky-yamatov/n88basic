@@ -107,3 +107,5 @@ func (p *parser) newStmt() {
 		panic(endSignal{})
 	})
 }
+
+func init() { statements["NEW"] = (*parser).newStmt }
