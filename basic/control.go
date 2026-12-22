@@ -499,3 +499,30 @@ func (p *parser) swapStmt() {
 }
 
 func init() { statements["SWAP"] = (*parser).swapStmt }
+
+func (p *parser) defStmt() {
+	m := p.m
+	t := p.next()
+	if t.s == "FN" {
+		t = p.next()
+		t.s = "FN" + t.s
+	}
+	if !strings.HasPrefix(t.s, "FN") {
+		fail(2)
+	}
+	name, _ := m.varType(t.s)
+	f := &userFn{}
+	if p.accept("(") {
+		for {
+			n, _ := m.varType(p.next().s + "")
+			f.params = append(f.params, n)
+			if !p.accept(",") {
+				break
+			}
+		}
+		p.expect(")")
+	}
+	p.expect("=")
+	f.body = p.expression()
+	p.emit(func() { m.fns[name] = f })
+}
