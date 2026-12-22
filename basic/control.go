@@ -504,6 +504,16 @@ func init() { statements["SWAP"] = (*parser).swapStmt }
 func (p *parser) defStmt() {
 	m := p.m
 	t := p.next()
+	if t.s == "SEG" {
+		p.defSeg()
+		return
+	}
+	if strings.HasPrefix(t.s, "USR") { // accepted and ignored
+		for !p.atEnd() {
+			p.next()
+		}
+		return
+	}
 	if t.s == "FN" {
 		t = p.next()
 		t.s = "FN" + t.s

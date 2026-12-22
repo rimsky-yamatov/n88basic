@@ -16,7 +16,7 @@ var errorText = map[int]string{
 	18: "Undefined user function", 19: "No RESUME", 20: "RESUME without error",
 	22: "Missing operand", 26: "FOR without NEXT", 29: "WHILE without WEND", 30: "WEND without WHILE",
 	52: "Bad file number", 53: "File not found", 54: "Bad file mode", 55: "File already open",
-	57: "Disk I/O error", 58: "File already exists", 62: "Input past end", 64: "Bad file name",
+	57: "Disk I/O error", 58: "File already exists", 62: "Input past end", 73: "Advanced feature", 64: "Bad file name",
 }
 
 func (e *Error) Error() string {

@@ -69,6 +69,10 @@ type Machine struct {
 	dataLine map[int]int
 	dataPos  int
 
+	mem     [1 << 20]byte
+	ports   [1 << 16]byte
+	segment int
+
 	vars       map[string]*Value
 	arrays     map[string]*array
 	fns        map[string]*userFn
