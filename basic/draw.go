@@ -293,3 +293,36 @@ func (p *parser) rollStmt() {
 }
 
 func init() { statements["ROLL"] = (*parser).rollStmt }
+
+func (p *parser) viewStmt() {
+	m := p.m
+	relative := p.accept("SCREEN")
+	if p.atEnd() {
+		p.emit(func() { m.view.clip, m.view.screenRelative = m.Screen.fullClip(), false })
+		return
+	}
+	a := p.args(2, 2)
+	p.expect("-")
+	b := p.args(2, 2)
+	var opt []expr
+	if p.accept(",") {
+		opt = p.list(2)
+	}
+	opt = append(opt, nil, nil)
+	p.emit(func() {
+		r := rect{a[0]().int(), a[1]().int(), b[0]().int(), b[1]().int()}
+		full := m.Screen.fullClip()
+		if r.x0 < 0 || r.y0 < 0 || r.x1 > full.x1 || r.y1 > full.y1 || r.x0 >= r.x1 || r.y0 >= r.y1 {
+			fail(5)
+		}
+		m.view.clip, m.view.screenRelative = r, relative
+		m.draw(func(s *Screen, clip rect) {
+			if opt[0] != nil {
+				s.fillBox(clip, r.x0, r.y0, r.x1, r.y1, m.graphicColor(opt[0]))
+			}
+			if opt[1] != nil {
+				s.box(full, r.x0-1, r.y0-1, r.x1+1, r.y1+1, m.graphicColor(opt[1]), 0xffff)
+			}
+		})
+	})
+}
