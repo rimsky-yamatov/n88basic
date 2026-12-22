@@ -607,3 +607,11 @@ func (p *parser) randomizeStmt() {
 }
 
 func init() { statements["RANDOMIZE"] = (*parser).randomizeStmt }
+
+// sleep waits while staying responsive to the break key.
+func (m *Machine) sleep(seconds float64) {
+	end := time.Now().Add(time.Duration(seconds * float64(time.Second)))
+	for !m.brk.Load() && time.Now().Before(end) {
+		time.Sleep(min(time.Until(end), 10*time.Millisecond))
+	}
+}
