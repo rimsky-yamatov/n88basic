@@ -59,3 +59,10 @@ func (m *Machine) handle(e *Error) bool {
 	m.resumePC, m.pc, m.inHandler = m.pc-1, i, true
 	return true
 }
+
+func (m *Machine) message(s string) {
+	if x, _ := m.Screen.Cursor(); x > 0 {
+		m.Screen.Print("\n")
+	}
+	m.Screen.Print(s + "\n")
+}
