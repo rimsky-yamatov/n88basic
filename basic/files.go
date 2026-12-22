@@ -309,3 +309,5 @@ func (p *parser) killStmt() {
 	name := p.expression()
 	p.emit(func() { fsFail(os.Remove(fileName(name().str(), ""))) })
 }
+
+func init() { statements["KILL"] = (*parser).killStmt }
