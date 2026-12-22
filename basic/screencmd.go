@@ -178,3 +178,5 @@ func (p *parser) keyStmt() {
 		m.Screen.keys[i-1] = s
 	})
 }
+
+func init() { statements["KEY"] = (*parser).keyStmt }
