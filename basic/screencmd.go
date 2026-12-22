@@ -30,3 +30,13 @@ func (p *parser) locateStmt() {
 }
 
 func init() { statements["LOCATE"] = (*parser).locateStmt }
+
+func paletteColor(code int) [3]uint8 {
+	if code < 0 || code > 0xfff {
+		fail(5)
+	}
+	if code < 8 {
+		return defaultPalette[code]
+	}
+	return [3]uint8{uint8(code >> 4 & 15 * 17), uint8(code >> 8 * 17), uint8(code & 15 * 17)}
+}
