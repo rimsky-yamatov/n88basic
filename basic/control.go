@@ -497,3 +497,5 @@ func (p *parser) swapStmt() {
 		*x, *y = *y, *x
 	})
 }
+
+func init() { statements["SWAP"] = (*parser).swapStmt }
