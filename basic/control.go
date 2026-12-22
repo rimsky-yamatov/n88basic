@@ -233,3 +233,18 @@ func (p *parser) nextStmt() {
 }
 
 func init() { statements["NEXT"] = (*parser).nextStmt }
+
+func (p *parser) whileStmt() {
+	m := p.m
+	cond := p.expression()
+	p.emitMark('W', func() {
+		here := m.pc - 1
+		if l := len(m.whileStack); l == 0 || m.whileStack[l-1] != here {
+			m.whileStack = append(m.whileStack, here)
+		}
+		if cond().num() == 0 {
+			m.whileStack = m.whileStack[:len(m.whileStack)-1]
+			m.skipTo('W', 'E', 29)
+		}
+	})
+}
