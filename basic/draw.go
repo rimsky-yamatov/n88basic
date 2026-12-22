@@ -433,3 +433,5 @@ func (p *parser) drawStmt() {
 	e := p.expression()
 	p.emit(func() { m.turtle(e().str()) })
 }
+
+func init() { statements["DRAW"] = (*parser).drawStmt }
