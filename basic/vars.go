@@ -1,5 +1,8 @@
 package basic
 
+// ref returns a pointer to a variable or array element at run time.
+type ref func() *Value
+
 type array struct {
 	dims []int // upper bounds
 	data []Value
