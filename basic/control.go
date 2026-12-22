@@ -435,3 +435,5 @@ func (p *parser) dataStmt() {
 		s = s[i+1:]
 	}
 }
+
+func init() { statements["DATA"] = (*parser).dataStmt }
