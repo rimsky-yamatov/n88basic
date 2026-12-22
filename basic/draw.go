@@ -282,3 +282,12 @@ func (p *parser) putStmt() {
 }
 
 func init() { statements["PUT"] = (*parser).putStmt }
+
+func (p *parser) rollStmt() {
+	m := p.m
+	a := p.list(2)
+	p.emit(func() {
+		dy, dx := evalOr(a[0], 0), evalOr(a[1], 0)
+		m.draw(func(s *Screen, _ rect) { s.roll(dy, dx) })
+	})
+}
