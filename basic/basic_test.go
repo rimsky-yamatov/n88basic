@@ -43,3 +43,9 @@ func TestControlFlow(t *testing.T) {
 	expect(t, "two", `10 x=2:on x gosub 100,200`, "20 end", `100 print "one":return`, `200 print "two":return`, "run")
 	expect(t, "no\nyes", `10 if 0 then print "yes" else print "no"`, `20 if 1 then 40`, `30 print "bad"`, `40 print "yes"`, "run")
 }
+
+func TestDataAndArrays(t *testing.T) {
+	expect(t, "TOKYO 6", "10 dim a(3)", "20 for i=1 to 3:read a(i):s=s+a(i):next", "30 read c$:print c$;s", "40 data 1,2,3,TOKYO", "run")
+	expect(t, "Subscript out of range in 10", "10 dim a(2):a(3)=1", "run")
+	expect(t, " 49", "def fnsq(x)=x*x", "print fnsq(7)")
+}
