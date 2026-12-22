@@ -125,3 +125,26 @@ func (p *parser) widthStmt() {
 }
 
 func init() { statements["WIDTH"] = (*parser).widthStmt }
+
+func (p *parser) consoleStmt() {
+	m := p.m
+	a := p.list(4)
+	p.emit(func() {
+		s := m.Screen
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if a[2] != nil {
+			s.showKeys = a[2]().int() != 0
+		}
+		top, height := evalOr(a[0], s.top), evalOr(a[1], s.height)
+		if top < 0 || top >= rows || height < 1 {
+			fail(5)
+		}
+		limit := rows - top
+		if s.showKeys {
+			limit--
+		}
+		s.top, s.height = top, max(1, min(height, limit))
+		s.cy = max(s.top, min(s.cy, s.top+s.height-1))
+	})
+}
