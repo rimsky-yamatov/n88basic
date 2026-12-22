@@ -40,6 +40,18 @@ type Screen struct {
 	cursorOn bool
 }
 
+// Reset restores the power-on state.
+func (s *Screen) Reset() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cols, s.fg, s.bg, s.gfg, s.gh = 80, 7, 0, 7, 400
+	s.palette = defaultPalette
+	s.top, s.height, s.showKeys = 0, rows-1, true
+	s.keys = [10]string{"load \"", "auto ", "go to ", "list ", "run\r", "save \"", "key ", "print ", "edit .\r", "cont\r"}
+	s.clearText()
+	s.gfx = [ScreenW * ScreenH]uint8{}
+}
+
 func (s *Screen) clearRow(y int) {
 	for x := range s.text[y] {
 		s.text[y][x] = cell{color: s.fg}
