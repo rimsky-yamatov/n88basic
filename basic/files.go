@@ -269,3 +269,20 @@ func (p *parser) saveStmt() {
 }
 
 func init() { statements["SAVE"] = (*parser).saveStmt }
+
+func (p *parser) loadStmt() {
+	m := p.m
+	name := p.expression()
+	run := false
+	if p.accept(",") {
+		p.expect("R")
+		run = true
+	}
+	p.emit(func() {
+		if run {
+			panic(runSignal{name().str()})
+		}
+		raise(m.Load(name().str()))
+		panic(endSignal{})
+	})
+}
