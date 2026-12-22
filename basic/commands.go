@@ -131,3 +131,5 @@ func (p *parser) deleteStmt() {
 		panic(endSignal{})
 	})
 }
+
+func init() { statements["DELETE"] = (*parser).deleteStmt }
