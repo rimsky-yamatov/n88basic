@@ -170,3 +170,5 @@ func (p *parser) editStmt() {
 		panic(endSignal{})
 	})
 }
+
+func init() { statements["EDIT"] = (*parser).editStmt }
