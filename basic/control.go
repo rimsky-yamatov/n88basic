@@ -466,3 +466,19 @@ func (p *parser) readStmt() {
 }
 
 func init() { statements["READ"] = (*parser).readStmt }
+
+func (p *parser) restoreStmt() {
+	m := p.m
+	n := -1
+	if !p.atEnd() {
+		n = p.lineNumber()
+	}
+	p.emit(func() {
+		if n < 0 {
+			m.dataPos = 0
+			return
+		}
+		m.target(n)
+		m.dataPos = m.dataLine[n]
+	})
+}
