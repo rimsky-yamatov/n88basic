@@ -19,6 +19,13 @@ func dblVal(n float64) Value { return Value{T: '#', N: n} }
 
 func strVal(s string) Value { return Value{T: '$', S: s} }
 
+func boolVal(b bool) Value {
+	if b {
+		return intVal(-1)
+	}
+	return intVal(0)
+}
+
 func (v Value) num() float64 {
 	if v.T == '$' {
 		fail(13)
