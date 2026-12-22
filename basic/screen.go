@@ -215,3 +215,14 @@ func (s *Screen) lastRow(y int) int {
 	}
 	return y
 }
+
+// deleteAt removes the character at the cursor, pulling the logical line left.
+func (s *Screen) deleteAt() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	end := (s.lastRow(s.cy) + 1) * s.cols
+	for p := s.cy*s.cols + s.cx; p < end-1; p++ {
+		s.text[p/s.cols][p%s.cols] = s.text[(p+1)/s.cols][(p+1)%s.cols]
+	}
+	s.text[(end-1)/s.cols][(end-1)%s.cols] = cell{color: s.fg}
+}
