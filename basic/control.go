@@ -250,3 +250,14 @@ func (p *parser) whileStmt() {
 }
 
 func init() { statements["WHILE"] = (*parser).whileStmt }
+
+func (p *parser) wendStmt() {
+	m := p.m
+	p.emitMark('E', func() {
+		l := len(m.whileStack)
+		if l == 0 {
+			fail(30)
+		}
+		m.pc = m.whileStack[l-1]
+	})
+}
