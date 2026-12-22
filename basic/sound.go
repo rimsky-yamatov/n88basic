@@ -83,3 +83,12 @@ func (m *Machine) sound(notes []Note) {
 	}
 	m.sleep(total)
 }
+
+func (p *parser) playStmt() {
+	m := p.m
+	e := p.expression()
+	for p.accept(",") {
+		p.expression() // only one voice is played
+	}
+	p.emit(func() { m.sound(m.mml(e().str())) })
+}
