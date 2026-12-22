@@ -1,6 +1,7 @@
 package basic
 
 import (
+	"fmt"
 	"strings"
 )
 
@@ -170,4 +171,40 @@ func (m *Machine) Enter(line string) {
 func (m *Machine) Banner() {
 	m.Screen.Print("N-88 BASIC compatible interpreter Version 1.0\n")
 	m.Screen.Print("524288 Bytes free\nOk\n")
+}
+
+// Loop is the interactive main loop. It returns when Keys is closed.
+func (m *Machine) Loop() {
+	for {
+		m.Screen.setCursorVisible(true)
+		k, open := <-m.Keys
+		if !open {
+			return
+		}
+		if k.Code == KeyBreak {
+			m.brk.Store(false)
+			if m.auto > 0 {
+				m.auto = 0
+				m.message("Ok")
+			}
+			continue
+		}
+		if !m.editKey(k) {
+			continue
+		}
+		line := m.Screen.logicalLine()
+		m.Screen.Print("\n")
+		m.Screen.setCursorVisible(false)
+		asked := m.auto
+		m.Enter(line)
+		if m.auto > 0 {
+			mark := " "
+			if _, used := m.prog[m.auto]; used {
+				mark = "*"
+			}
+			m.Screen.Print(fmt.Sprintf("%d%s", m.auto, mark))
+		} else if asked > 0 {
+			m.message("Ok")
+		}
+	}
 }
