@@ -105,3 +105,21 @@ func (p *parser) gosubStmt() {
 }
 
 func init() { statements["GOSUB"] = (*parser).gosubStmt }
+
+func (p *parser) returnStmt() {
+	m := p.m
+	n := 0
+	if !p.atEnd() {
+		n = p.lineNumber()
+	}
+	p.emit(func() {
+		l := len(m.gosubStack)
+		if l == 0 {
+			fail(3)
+		}
+		m.pc, m.gosubStack = m.gosubStack[l-1], m.gosubStack[:l-1]
+		if n > 0 {
+			m.pc = m.target(n)
+		}
+	})
+}
