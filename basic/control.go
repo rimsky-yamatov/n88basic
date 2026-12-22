@@ -6,6 +6,18 @@ type forFrame struct {
 	body        int
 }
 
+func (p *parser) letStmt() {
+	if p.is("MID$") {
+		p.next()
+		p.midStmt()
+		return
+	}
+	r := p.reference()
+	p.expect("=")
+	e := p.expression()
+	p.emit(func() { assign(r, e()) })
+}
+
 // midStmt compiles MID$(v$, start[, length]) = string.
 func (p *parser) midStmt() {
 	p.expect("(")
