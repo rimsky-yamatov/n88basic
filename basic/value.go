@@ -1,8 +1,28 @@
 package basic
 
+import (
+	"math"
+)
+
 // Value is a BASIC value. T is the type suffix: '%', '!', '#' or '$'.
 type Value struct {
 	T byte
 	N float64
 	S string
+}
+
+func (v Value) num() float64 {
+	if v.T == '$' {
+		fail(13)
+	}
+	return v.N
+}
+
+// round converts to an integer the way CINT does.
+func (v Value) int() int {
+	n := math.Floor(v.num() + 0.5)
+	if n < math.MinInt32 || n > math.MaxInt32 {
+		fail(6)
+	}
+	return int(n)
 }
