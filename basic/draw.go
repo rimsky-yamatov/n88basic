@@ -328,3 +328,22 @@ func (p *parser) viewStmt() {
 }
 
 func init() { statements["VIEW"] = (*parser).viewStmt }
+
+func (p *parser) windowStmt() {
+	m := p.m
+	if p.atEnd() {
+		p.emit(func() { m.view.hasWindow = false })
+		return
+	}
+	a := p.args(2, 2)
+	p.expect("-")
+	b := p.args(2, 2)
+	p.emit(func() {
+		v := &m.view
+		v.wx0, v.wy0, v.wx1, v.wy1 = a[0]().num(), a[1]().num(), b[0]().num(), b[1]().num()
+		if v.wx0 == v.wx1 || v.wy0 == v.wy1 {
+			fail(5)
+		}
+		v.hasWindow = true
+	})
+}
