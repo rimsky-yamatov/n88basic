@@ -272,3 +272,14 @@ func (p *parser) troffStmt() {
 }
 
 func init() { statements["TROFF"] = (*parser).troffStmt }
+
+func (p *parser) systemStmt() {
+	m := p.m
+	p.emit(func() {
+		m.closeAll()
+		if m.host != nil {
+			m.host.Quit()
+		}
+		panic(endSignal{})
+	})
+}
