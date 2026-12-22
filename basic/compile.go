@@ -82,3 +82,12 @@ func (m *Machine) compile() {
 func (m *Machine) emitHalt() {
 	m.code = append(m.code, instr{fn: func() { m.pc = len(m.code) }})
 }
+
+// target returns the instruction index of a program line.
+func (m *Machine) target(line int) int {
+	i, ok := m.lineAt[line]
+	if !ok {
+		fail(8)
+	}
+	return i
+}
