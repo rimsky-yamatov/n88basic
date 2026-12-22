@@ -144,6 +144,8 @@ func display(v Value) string {
 	return s + " "
 }
 
+func isDigit(c byte) bool { return c >= '0' && c <= '9' }
+
 func upperByte(c byte) byte {
 	if c >= 'a' && c <= 'z' {
 		return c - 32
