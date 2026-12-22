@@ -354,3 +354,5 @@ func (p *parser) stopStmt() {
 func init() { statements["STOP"] = (*parser).stopStmt }
 
 func (p *parser) remStmt() {}
+
+func init() { statements["REM"] = (*parser).remStmt }
