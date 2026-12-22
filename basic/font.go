@@ -47,3 +47,10 @@ func glyph(r rune) []byte {
 	}
 	return glyphs['?']
 }
+
+func runeWidth(r rune) int {
+	if r > 0x7e && len(glyph(r)) == 32 {
+		return 2
+	}
+	return 1
+}
