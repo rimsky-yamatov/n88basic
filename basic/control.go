@@ -137,3 +137,28 @@ func (p *parser) branch() {
 	}
 	p.sequence()
 }
+
+func (p *parser) ifStmt() {
+	m := p.m
+	cond := p.expression()
+	p.accept(",")
+	if !p.is("GOTO") && !p.is("THEN") {
+		fail(2)
+	}
+	p.accept("THEN")
+	var elseAt, endAt int
+	p.emit(func() {
+		if cond().num() == 0 {
+			m.pc = elseAt
+		}
+	})
+	p.branch()
+	if p.accept("ELSE") {
+		p.emit(func() { m.pc = endAt })
+		elseAt = len(m.code)
+		p.branch()
+		endAt = len(m.code)
+		return
+	}
+	elseAt = len(m.code)
+}
