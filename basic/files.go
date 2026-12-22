@@ -39,6 +39,8 @@ func (m *Machine) file(n int) *file {
 
 func (f *file) eof() bool { return f.pos >= len(f.data) }
 
+func (f *file) size() int { return len(string(f.data)) }
+
 func (f *file) line() string {
 	if f.w != nil {
 		fail(54)
