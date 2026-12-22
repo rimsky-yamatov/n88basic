@@ -45,3 +45,9 @@ func (m *Machine) List(lo, hi int) {
 		m.lastLine = n
 	}
 }
+
+func (p *parser) listStmt() {
+	m := p.m
+	lo, hi := p.lineRange()
+	p.emit(func() { m.List(lo, hi) })
+}
