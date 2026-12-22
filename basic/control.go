@@ -13,6 +13,24 @@ func (f forFrame) done() bool {
 	return f.v.N < f.limit
 }
 
+// skipTo moves pc past the instruction matching an opening mark.
+func (m *Machine) skipTo(open, close byte, code int) {
+	depth := 0
+	for ; m.pc < m.progLen || m.pc >= m.progLen && m.pc < len(m.code); m.pc++ {
+		switch m.code[m.pc].mark {
+		case open:
+			depth++
+		case close:
+			if depth == 0 {
+				m.pc++
+				return
+			}
+			depth--
+		}
+	}
+	fail(code)
+}
+
 func (p *parser) letStmt() {
 	if p.is("MID$") {
 		p.next()
