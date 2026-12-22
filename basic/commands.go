@@ -2,6 +2,7 @@ package basic
 
 import (
 	"fmt"
+	"strings"
 )
 
 // lineRef parses a line number or "." for the current line.
@@ -172,3 +173,51 @@ func (p *parser) editStmt() {
 }
 
 func init() { statements["EDIT"] = (*parser).editStmt }
+
+// renumberLine rewrites the line number operands of one line.
+func renumberLine(src string, to map[int]int) string {
+	var out strings.Builder
+	expecting := false
+	for i := 0; i < len(src); {
+		c := src[i]
+		j := i + 1
+		switch {
+		case c == '"':
+			_, j = lexString(src, i)
+			expecting = false
+		case c == '\'':
+			out.WriteString(src[i:])
+			return out.String()
+		case isLetter(c):
+			t, end := lexWord(src, i)
+			j = end
+			switch t.s {
+			case "REM":
+				out.WriteString(src[i:])
+				return out.String()
+			case "GOTO", "GOSUB", "THEN", "ELSE", "RESTORE", "RUN", "RESUME", "RETURN", "TO":
+				expecting = t.s != "TO" || strings.HasSuffix(strings.TrimRight(out.String(), " "), "GO")
+			default:
+				expecting = false
+			}
+		case isDigit(c):
+			for j < len(src) && isDigit(src[j]) {
+				j++
+			}
+			if expecting {
+				if n, _, ok := splitLine(src[i:j]); ok {
+					if v, ok := to[n]; ok {
+						out.WriteString(fmt.Sprint(v))
+						i = j
+						continue
+					}
+				}
+			}
+		case c != ' ' && c != ',':
+			expecting = false
+		}
+		out.WriteString(src[i:j])
+		i = j
+	}
+	return out.String()
+}
