@@ -45,6 +45,13 @@ func (p *parser) expect(s string) {
 	}
 }
 
+func evalOr(e expr, def int) int {
+	if e == nil {
+		return def
+	}
+	return e().int()
+}
+
 // varType returns the type of a variable name, applying DEFINT and friends.
 func (m *Machine) varType(name string) (string, byte) {
 	last := name[len(name)-1]
