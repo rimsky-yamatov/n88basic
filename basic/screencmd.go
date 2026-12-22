@@ -15,3 +15,16 @@ func (p *parser) clsStmt() {
 }
 
 func init() { statements["CLS"] = (*parser).clsStmt }
+
+func (p *parser) locateStmt() {
+	m := p.m
+	a := p.list(3)
+	p.emit(func() {
+		x, y := m.Screen.Cursor()
+		x, y = evalOr(a[0], x), evalOr(a[1], y)
+		if x < 0 || x > 79 || y < 0 || y >= rows {
+			fail(5)
+		}
+		m.Screen.Locate(x, y)
+	})
+}
