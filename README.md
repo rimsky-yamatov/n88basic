@@ -17,3 +17,17 @@ Linux ではビルドに開発パッケージが必要です(Debian/Ubuntu):
 sudo apt install gcc libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev \
   libxrandr-dev libxxf86vm-dev libasound2-dev pkg-config
 ```
+
+## 使い方
+
+```sh
+n88basic [-scale 2] [-run] [プログラム.bas]
+```
+
+- 行番号を付けて入力すると記憶、番号なしはすぐ実行
+- 画面上のどの行でもカーソルで直して Enter で反映
+- 番号だけ入力するとその行を削除
+- ESC / Ctrl+C / Pause: 実行中断(`CONT` で再開)
+- F1〜F10: ファンクションキー、Shift+Home: 画面消去
+
+命令一覧と実機との違いは [docs/reference.md](docs/reference.md) を参照してください。
