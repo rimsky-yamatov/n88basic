@@ -80,3 +80,16 @@ func wider(a, b byte) byte {
 	}
 	return '!'
 }
+
+func numResult(n float64, t byte) Value {
+	if math.IsInf(n, 0) {
+		fail(6)
+	}
+	if math.IsNaN(n) {
+		fail(5)
+	}
+	if t == '%' && (n < -32768 || n > 32767 || n != math.Trunc(n)) {
+		t = '!'
+	}
+	return Value{T: t, N: n}
+}
