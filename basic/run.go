@@ -7,6 +7,8 @@ import (
 
 type stopSignal struct{}
 
+type endSignal struct{}
+
 // step executes instructions until the end, a signal or an error.
 func (m *Machine) step() (signal any) {
 	defer func() {
