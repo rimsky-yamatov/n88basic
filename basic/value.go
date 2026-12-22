@@ -13,6 +13,8 @@ type Value struct {
 
 func intVal(n int) Value { return Value{T: '%', N: float64(n)} }
 
+func sngVal(n float64) Value { return Value{T: '!', N: n} }
+
 func (v Value) num() float64 {
 	if v.T == '$' {
 		fail(13)
