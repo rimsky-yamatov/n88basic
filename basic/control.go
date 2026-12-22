@@ -69,3 +69,8 @@ func (p *parser) midStmt() {
 }
 
 func init() { statements["LET"] = (*parser).letStmt }
+
+func (p *parser) gotoLine(n int) {
+	m := p.m
+	p.emit(func() { m.pc = m.target(n) })
+}
