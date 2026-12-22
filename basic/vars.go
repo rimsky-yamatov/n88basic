@@ -10,6 +10,8 @@ type array struct {
 	img  *picture // set by GET@
 }
 
+func zero(t byte) Value { return Value{T: t} }
+
 func (m *Machine) clearVars() {
 	m.vars = map[string]*Value{}
 	m.arrays = map[string]*array{}
