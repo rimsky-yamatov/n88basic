@@ -258,3 +258,8 @@ func (p *parser) renumStmt() {
 }
 
 func init() { statements["RENUM"] = (*parser).renumStmt }
+
+func (p *parser) tronStmt() {
+	m := p.m
+	p.emit(func() { m.trace = true })
+}
