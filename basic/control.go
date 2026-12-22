@@ -76,3 +76,5 @@ func (p *parser) gotoLine(n int) {
 }
 
 func (p *parser) gotoStmt() { p.gotoLine(p.lineNumber()) }
+
+func init() { statements["GOTO"] = (*parser).gotoStmt }
