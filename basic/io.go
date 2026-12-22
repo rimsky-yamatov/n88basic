@@ -100,3 +100,12 @@ func (p *parser) printTo(out func() writer) {
 		}
 	})
 }
+
+func (p *parser) printStmt() {
+	m := p.m
+	if n := p.fileNumber(); n != nil {
+		p.printTo(func() writer { return m.file(n().int()).writer() })
+		return
+	}
+	p.printTo(m.screenWriter)
+}
