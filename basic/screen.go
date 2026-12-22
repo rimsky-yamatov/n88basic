@@ -143,3 +143,11 @@ func (s *Screen) Cursor() (int, int) {
 	defer s.mu.Unlock()
 	return s.cx, s.cy
 }
+
+// Locate moves the cursor, clamping to the screen.
+func (s *Screen) Locate(x, y int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cx = max(0, min(x, s.cols-1))
+	s.cy = max(0, min(y, rows-1))
+}
