@@ -1,0 +1,6 @@
+10 ' 数当てゲーム
+20 RANDOMIZE:N=INT(RND*100)+1:C=0
+30 INPUT "1から100の数";G:C=C+1
+40 IF G<N THEN PRINT "もっと大きい":GOTO 30
+50 IF G>N THEN PRINT "もっと小さい":GOTO 30
+60 BEEP:PRINT "正解！";C;"回目です"
