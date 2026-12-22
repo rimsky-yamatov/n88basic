@@ -17,3 +17,20 @@ func (s *Screen) renderGraphics(dst []byte) {
 		}
 	}
 }
+
+func (s *Screen) renderGlyph(dst []byte, r rune, px, py, sx int, color uint8) {
+	g := glyph(r)
+	stride := len(g) / 16
+	for y := 0; y < 16; y++ {
+		for x := 0; x < stride*8; x++ {
+			if g[y*stride+x/8]&(0x80>>(x%8)) == 0 {
+				continue
+			}
+			for k := 0; k < sx; k++ {
+				if px+x*sx+k < ScreenW {
+					s.putPixel(dst, px+x*sx+k, py+y, s.palette[color&7])
+				}
+			}
+		}
+	}
+}
