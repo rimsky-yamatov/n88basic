@@ -2,7 +2,10 @@ module github.com/rimsky-yamatov/n88basic
 
 go 1.24
 
-require github.com/hajimehoshi/ebiten/v2 v2.8.9
+require (
+	github.com/hajimehoshi/ebiten/v2 v2.8.9
+	golang.org/x/text v0.19.0
+)
 
 require (
 	github.com/ebitengine/gomobile v0.0.0-20241016022004-957bd3215dd8 // indirect

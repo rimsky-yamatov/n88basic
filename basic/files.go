@@ -15,6 +15,10 @@ type file struct {
 	data []rune
 	pos  int
 	col  int
+
+	random *os.File // random access mode
+	record int
+	fields []fieldDef
 }
 
 func fileName(name, ext string) string {
@@ -68,7 +72,14 @@ func (f *file) writer() writer {
 
 func (f *file) eof() bool { return f.pos >= len(f.data) }
 
-func (f *file) size() int { return len(string(f.data)) }
+func (f *file) size() int {
+	if f.random != nil {
+		info, err := f.random.Stat()
+		fsFail(err)
+		return int(info.Size() / recordSize)
+	}
+	return len(string(f.data))
+}
 
 func (f *file) line() string {
 	if f.w != nil {
@@ -124,6 +135,9 @@ func (f *file) field(isString bool) string {
 }
 
 func (m *Machine) closeFile(n int) {
+	if f := m.files[n]; f != nil && f.random != nil {
+		f.random.Close()
+	}
 	if f := m.files[n]; f != nil && f.w != nil {
 		f.w.Close()
 	}
@@ -145,10 +159,14 @@ func (m *Machine) open(name, mode string, n int) {
 	}
 	f := &file{}
 	name = fileName(name, "")
+	if mode == "RANDOM" {
+		m.files[n] = openRandom(name)
+		return
+	}
 	if mode == "INPUT" {
 		b, err := os.ReadFile(name)
 		fsFail(err)
-		f.data = []rune(string(b))
+		f.data = []rune(decodeText(b))
 	} else {
 		flags := os.O_CREATE | os.O_WRONLY | os.O_TRUNC
 		if mode == "APPEND" {
@@ -164,7 +182,7 @@ func (m *Machine) open(name, mode string, n int) {
 func (p *parser) openStmt() {
 	m := p.m
 	name := p.expression()
-	mode := "INPUT"
+	mode := "RANDOM"
 	if p.accept("FOR") {
 		mode = p.next().s
 	}
@@ -211,7 +229,7 @@ func (m *Machine) readProgram(name string) (map[int]string, error) {
 		return nil, &Error{Code: 57}
 	}
 	lines := map[int]string{}
-	for _, l := range strings.Split(strings.TrimPrefix(string(b), "\ufeff"), "\n") {
+	for _, l := range strings.Split(strings.TrimPrefix(decodeText(b), "\ufeff"), "\n") {
 		l = strings.Trim(l, " \t\r\x1a")
 		if l == "" {
 			continue

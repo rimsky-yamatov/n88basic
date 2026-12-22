@@ -213,7 +213,10 @@ func (p *parser) arrayName() string {
 
 func (p *parser) getStmt() {
 	m := p.m
-	p.accept("@")
+	if !p.accept("@") && !p.is("(") && !p.is("STEP") {
+		p.recordIO(false)
+		return
+	}
 	a := p.coordinate()
 	p.expect("-")
 	b := p.coordinate()
@@ -256,7 +259,10 @@ func combine(mode string, old, new uint8) uint8 {
 
 func (p *parser) putStmt() {
 	m := p.m
-	p.accept("@")
+	if !p.accept("@") && !p.is("(") && !p.is("STEP") {
+		p.recordIO(true)
+		return
+	}
 	at := p.coordinate()
 	p.expect(",")
 	name := p.arrayName()
