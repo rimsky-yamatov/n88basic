@@ -78,3 +78,15 @@ func (s *Screen) renderCursor(dst []byte) {
 		}
 	}
 }
+
+// Render draws the screen into dst, an RGBA buffer of ScreenW x ScreenH.
+func (s *Screen) Render(dst []byte, blink bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.renderGraphics(dst)
+	s.renderText(dst)
+	s.renderKeys(dst)
+	if s.cursorOn && blink {
+		s.renderCursor(dst)
+	}
+}
