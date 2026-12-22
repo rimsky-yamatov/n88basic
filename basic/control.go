@@ -356,3 +356,28 @@ func init() { statements["STOP"] = (*parser).stopStmt }
 func (p *parser) remStmt() {}
 
 func init() { statements["REM"] = (*parser).remStmt }
+
+func (p *parser) dimStmt() {
+	m := p.m
+	for {
+		t := p.next()
+		if t.k != tWord || reserved[t.s] {
+			fail(2)
+		}
+		name, typ := m.varType(t.s)
+		bounds := p.args(1, 8)
+		p.emit(func() {
+			if m.arrays[name] != nil {
+				fail(10)
+			}
+			b := make([]int, len(bounds))
+			for i, e := range bounds {
+				b[i] = e().int()
+			}
+			m.dim(name, typ, b)
+		})
+		if !p.accept(",") {
+			return
+		}
+	}
+}
