@@ -75,4 +75,35 @@ func (a *app) send(k basic.Key) {
 	}
 }
 
+// Update implements ebiten.Game.
+func (a *app) Update() error {
+	select {
+	case <-a.quit:
+		return ebiten.Termination
+	default:
+	}
+	a.frame++
+	ctrl := ebiten.IsKeyPressed(ebiten.KeyControl)
+	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) || inpututil.IsKeyJustPressed(ebiten.KeyPause) ||
+		ctrl && inpututil.IsKeyJustPressed(ebiten.KeyC) {
+		a.m.Break()
+		return nil
+	}
+	if !ctrl {
+		for _, r := range ebiten.AppendInputChars(nil) {
+			a.send(basic.Key{R: r})
+		}
+	}
+	for k, code := range specialKeys {
+		if !repeating(k) {
+			continue
+		}
+		if code == basic.KeyHome && ebiten.IsKeyPressed(ebiten.KeyShift) {
+			code = basic.KeyClear
+		}
+		a.send(basic.Key{Code: code})
+	}
+	return nil
+}
+
 func main() {}
