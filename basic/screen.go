@@ -179,3 +179,23 @@ func trimRight(s string) string {
 	}
 	return s
 }
+
+// logicalLine returns the whole logical line under the cursor and moves below it.
+func (s *Screen) logicalLine() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	y := s.cy
+	for y > s.top && s.wrap[y-1] {
+		y--
+	}
+	line := ""
+	for {
+		line += s.cells(y, 0, s.cols)
+		if !s.wrap[y] || y >= rows-1 {
+			break
+		}
+		y++
+	}
+	s.cy, s.cx = y, 0
+	return trimRight(line)
+}
