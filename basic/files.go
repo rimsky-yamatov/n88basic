@@ -326,3 +326,31 @@ func (p *parser) renameStmt() {
 }
 
 func init() { statements["NAME"] = (*parser).renameStmt }
+
+func (p *parser) filesStmt() {
+	m := p.m
+	var dir expr
+	if !p.atEnd() {
+		dir = p.expression()
+	}
+	p.emit(func() {
+		path := "."
+		if dir != nil {
+			path = dir().str()
+		}
+		entries, err := os.ReadDir(path)
+		fsFail(err)
+		for _, e := range entries {
+			name := e.Name()
+			if e.IsDir() {
+				name += "/"
+			}
+			pad := 20 - textWidth(name)%20
+			if x, _ := m.Screen.Cursor(); x+textWidth(name) > 79 {
+				m.Screen.Print("\n")
+			}
+			m.Screen.Print(name + strings.Repeat(" ", pad))
+		}
+		m.message(strconv.Itoa(len(entries)) + " file(s)")
+	})
+}
