@@ -18,3 +18,11 @@ func (p *parser) is(s string) bool {
 	t := p.peek()
 	return (t.k == tWord || t.k == tOp) && t.s == s
 }
+
+func (p *parser) accept(s string) bool {
+	if p.is(s) {
+		p.pos++
+		return true
+	}
+	return false
+}
