@@ -107,3 +107,19 @@ func (p *parser) screenStmt() {
 }
 
 func init() { statements["SCREEN"] = (*parser).screenStmt }
+
+func (p *parser) widthStmt() {
+	m := p.m
+	a := p.list(2)
+	p.emit(func() {
+		cols := evalOr(a[0], 80)
+		if cols != 80 && cols != 40 {
+			fail(5)
+		}
+		s := m.Screen
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.cols = cols
+		s.clearText()
+	})
+}
