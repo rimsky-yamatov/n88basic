@@ -65,6 +65,56 @@ func init() { statements["PSET"] = func(p *parser) { p.dot(false) } }
 
 func init() { statements["PRESET"] = func(p *parser) { p.dot(true) } }
 
+func (p *parser) lineStmt() {
+	m := p.m
+	if p.accept("INPUT") {
+		p.lineInput()
+		return
+	}
+	var from point
+	if !p.is("-") {
+		from = p.coordinate()
+	}
+	p.expect("-")
+	to := p.coordinate()
+	var color, style expr
+	shape := ""
+	if p.accept(",") {
+		color = p.optional()
+		if p.accept(",") {
+			if p.is("B") || p.is("BF") {
+				shape = p.next().s
+			}
+			if p.accept(",") {
+				style = p.expression()
+			}
+		}
+	}
+	p.emit(func() {
+		var x0, y0 int
+		if from != nil {
+			x0, y0 = m.device(from)
+		} else {
+			x0, y0 = m.view.toScreen(m.lastX, m.lastY)
+		}
+		x1, y1 := m.device(to)
+		c, pattern := m.graphicColor(color), uint16(0xffff)
+		if style != nil {
+			pattern = uint16(style().int())
+		}
+		m.draw(func(s *Screen, clip rect) {
+			switch shape {
+			case "B":
+				s.box(clip, x0, y0, x1, y1, c, pattern)
+			case "BF":
+				s.fillBox(clip, x0, y0, x1, y1, c)
+			default:
+				s.line(clip, x0, y0, x1, y1, c, pattern)
+			}
+		})
+	})
+}
+
 // picture is a block saved by GET@ and kept on the array.
 type picture struct {
 	w, h int
