@@ -162,3 +162,5 @@ func (p *parser) ifStmt() {
 	}
 	elseAt = len(m.code)
 }
+
+func init() { statements["IF"] = (*parser).ifStmt }
