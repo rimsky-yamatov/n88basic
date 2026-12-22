@@ -4,3 +4,8 @@ package basic
 var statements = map[string]func(*parser){}
 
 func (p *parser) emit(fn func()) { p.m.code = append(p.m.code, instr{line: p.line, fn: fn}) }
+
+func (p *parser) emitMark(mark byte, fn func()) {
+	p.emit(fn)
+	p.m.code[len(p.m.code)-1].mark = mark
+}
