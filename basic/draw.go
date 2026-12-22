@@ -427,3 +427,9 @@ func (m *Machine) turtle(cmd string) {
 		blind, stay = false, false
 	}
 }
+
+func (p *parser) drawStmt() {
+	m := p.m
+	e := p.expression()
+	p.emit(func() { m.turtle(e().str()) })
+}
