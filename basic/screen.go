@@ -16,6 +16,11 @@ type cell struct {
 	color uint8
 }
 
+var defaultPalette = [8][3]uint8{
+	{0, 0, 0}, {0, 0, 255}, {255, 0, 0}, {255, 0, 255},
+	{0, 255, 0}, {0, 255, 255}, {255, 255, 0}, {255, 255, 255},
+}
+
 // Screen holds the text and graphics planes. All exported methods are safe for concurrent use.
 type Screen struct {
 	mu       sync.Mutex
