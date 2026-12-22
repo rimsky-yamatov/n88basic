@@ -53,3 +53,5 @@ func (p *parser) listStmt() {
 }
 
 func init() { statements["LIST"] = (*parser).listStmt }
+
+func init() { statements["LLIST"] = (*parser).listStmt }
