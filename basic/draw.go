@@ -347,3 +347,5 @@ func (p *parser) windowStmt() {
 		v.hasWindow = true
 	})
 }
+
+func init() { statements["WINDOW"] = (*parser).windowStmt }
