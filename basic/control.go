@@ -88,6 +88,8 @@ func (p *parser) goStmt() {
 	p.gotoStmt()
 }
 
+func init() { statements["GO"] = (*parser).goStmt }
+
 func (m *Machine) gosub(line int) {
 	if len(m.gosubStack) > 1000 {
 		fail(7)
