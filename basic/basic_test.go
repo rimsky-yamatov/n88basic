@@ -105,3 +105,10 @@ func TestInput(t *testing.T) {
 		t.Error("input failed")
 	}
 }
+
+func TestFiles(t *testing.T) {
+	t.Chdir(t.TempDir())
+	expect(t, "abc 42", `open "d.txt" for output as #1:print #1,"abc,42":close`,
+		`open "d.txt" for input as #1:input #1,a$,n:close:print a$;n`)
+	expect(t, "10 PRINT 5", "10 print 5", `save "p"`, "new", `load "p"`, "list")
+}
