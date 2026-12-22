@@ -2,6 +2,8 @@ package basic
 
 import (
 	"math"
+	"strconv"
+	"strings"
 )
 
 type point func() (float64, float64)
@@ -353,4 +355,75 @@ func init() { statements["WINDOW"] = (*parser).windowStmt }
 var drawDirections = map[byte][2]int{
 	'U': {0, -1}, 'D': {0, 1}, 'L': {-1, 0}, 'R': {1, 0},
 	'E': {1, -1}, 'F': {1, 1}, 'G': {-1, 1}, 'H': {-1, -1},
+}
+
+// turtle interprets the DRAW command language.
+func (m *Machine) turtle(cmd string) {
+	s := strings.ToUpper(strings.ReplaceAll(cmd, " ", ""))
+	x, y := m.view.toScreen(m.lastX, m.lastY)
+	color := m.Screen.gfg
+	i := 0
+	// Not parseNumber: in "R80D80" the D is a command, not an exponent.
+	number := func(def int) int {
+		j := i
+		if j < len(s) && (s[j] == '+' || s[j] == '-') {
+			j++
+		}
+		for j < len(s) && isDigit(s[j]) {
+			j++
+		}
+		n, err := strconv.Atoi(s[i:j])
+		if err != nil {
+			return def
+		}
+		i = j
+		return max(-10000, min(n, 10000))
+	}
+	blind, stay := false, false
+	for i < len(s) {
+		c := s[i]
+		i++
+		nx, ny := x, y
+		switch {
+		case c == ';':
+			continue
+		case c == 'B':
+			blind = true
+			continue
+		case c == 'N':
+			stay = true
+			continue
+		case c == 'C':
+			color = uint8(number(7) & 7)
+			continue
+		case c == 'M':
+			rel := i < len(s) && (s[i] == '+' || s[i] == '-')
+			a := number(0)
+			if i >= len(s) || s[i] != ',' {
+				fail(5)
+			}
+			i++
+			b := number(0)
+			if rel {
+				nx, ny = x+a, y+b
+			} else {
+				nx, ny = a, b
+			}
+		default:
+			d, ok := drawDirections[c]
+			if !ok {
+				fail(5)
+			}
+			n := number(1)
+			nx, ny = x+d[0]*n, y+d[1]*n
+		}
+		if !blind {
+			m.draw(func(sc *Screen, clip rect) { sc.line(clip, x, y, nx, ny, color, 0xffff) })
+		}
+		if !stay {
+			x, y = nx, ny
+			m.lastX, m.lastY = float64(x), float64(y)
+		}
+		blind, stay = false, false
+	}
 }
