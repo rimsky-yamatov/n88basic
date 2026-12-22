@@ -29,6 +29,15 @@ func fileName(name, ext string) string {
 	return name
 }
 
+func fsFail(err error) {
+	if errors.Is(err, fs.ErrNotExist) {
+		fail(53)
+	}
+	if err != nil {
+		fail(57)
+	}
+}
+
 func (m *Machine) file(n int) *file {
 	f := m.files[n]
 	if f == nil {
