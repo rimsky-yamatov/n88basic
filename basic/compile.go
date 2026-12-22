@@ -60,3 +60,7 @@ func (m *Machine) compileLine(line int, src string) {
 		fail(2)
 	}
 }
+
+func (m *Machine) emitHalt() {
+	m.code = append(m.code, instr{fn: func() { m.pc = len(m.code) }})
+}
