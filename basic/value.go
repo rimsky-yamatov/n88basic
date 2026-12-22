@@ -11,6 +11,8 @@ type Value struct {
 	S string
 }
 
+func intVal(n int) Value { return Value{T: '%', N: float64(n)} }
+
 func (v Value) num() float64 {
 	if v.T == '$' {
 		fail(13)
