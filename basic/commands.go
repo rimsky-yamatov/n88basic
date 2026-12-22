@@ -150,3 +150,23 @@ func (p *parser) autoStmt() {
 }
 
 func init() { statements["AUTO"] = (*parser).autoStmt }
+
+func (p *parser) editStmt() {
+	m := p.m
+	n, ok := p.lineRef()
+	if !ok {
+		fail(2)
+	}
+	p.emit(func() {
+		text, found := m.prog[n]
+		if !found {
+			fail(8)
+		}
+		_, y := m.Screen.Cursor()
+		m.Screen.Print(fmt.Sprintf("%d %s", n, text))
+		_, end := m.Screen.Cursor()
+		m.Screen.Locate(0, min(y, end))
+		m.lastLine = n
+		panic(endSignal{})
+	})
+}
