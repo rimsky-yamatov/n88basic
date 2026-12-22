@@ -247,3 +247,12 @@ func (m *Machine) Renumber(first, old, step int) {
 	m.prog = prog
 	m.changed()
 }
+
+func (p *parser) renumStmt() {
+	m := p.m
+	a := p.list(3)
+	p.emit(func() {
+		m.Renumber(evalOr(a[0], 10), evalOr(a[1], 0), evalOr(a[2], 10))
+		panic(endSignal{})
+	})
+}
