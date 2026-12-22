@@ -1,5 +1,9 @@
 package basic
 
+import (
+	"fmt"
+)
+
 // lineRef parses a line number or "." for the current line.
 func (p *parser) lineRef() (int, bool) {
 	if t := p.peek(); t.k == tNum {
@@ -26,4 +30,18 @@ func (p *parser) lineRange() (int, int) {
 		}
 	}
 	return lo, hi
+}
+
+// List prints the program lines from lo to hi.
+func (m *Machine) List(lo, hi int) {
+	for _, n := range m.lineNumbers() {
+		if n < lo || n > hi {
+			continue
+		}
+		if m.brk.Load() {
+			panic(stopSignal{})
+		}
+		m.Screen.Print(fmt.Sprintf("%d %s\n", n, m.prog[n]))
+		m.lastLine = n
+	}
 }
