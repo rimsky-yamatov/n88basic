@@ -56,3 +56,7 @@ func TestErrors(t *testing.T) {
 	expect(t, "Undefined line number in 10", "10 goto 99", "run")
 	expect(t, "caught 11  20", "10 on error goto 100", "20 x=1/0", `30 end`, `100 print "caught";err;erl:resume 30`, "run")
 }
+
+func TestPrintUsing(t *testing.T) {
+	expect(t, "  3.14|1,234|**5|AB", `print using "###.##";3.14159;:print "|";:print using "#,###";1234;:print "|";:print using "**#";5;:print "|";:print using "& &";"ABCDE"`)
+}
