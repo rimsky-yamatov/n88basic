@@ -31,6 +31,11 @@ const (
 	KeyF1 // F1..F10 are consecutive
 )
 
+// KeyKana toggles romaji to katakana input.
+const (
+	KeyKana = 100
+)
+
 // Note is a tone (Freq 0 is a rest) lasting Dur seconds.
 type Note struct{ Freq, Dur float64 }
 
@@ -102,6 +107,8 @@ type Machine struct {
 	auto, autoStep    int
 	lastLine          int
 	insert            bool
+	kana              bool
+	pending           string
 	playOctave, tempo int
 	noteLen           int
 }

@@ -164,3 +164,14 @@ func TestChain(t *testing.T) {
 	t.Chdir(t.TempDir())
 	expect(t, " 5  0", "10 print a;b", `save "two"`, "new", "10 common a:a=5:b=6", `20 chain "two"`, "run")
 }
+
+func TestKana(t *testing.T) {
+	m := NewMachine(nil)
+	m.editKey(Key{Code: KeyKana})
+	for _, r := range "konnnitiha gakkou kanji" {
+		m.editKey(Key{R: r})
+	}
+	if got := m.Screen.RowText(0); got != "ｺﾝﾆﾁﾊ ｶﾞｯｺｳ ｶﾝｼﾞ" {
+		t.Error(got)
+	}
+}

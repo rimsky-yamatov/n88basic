@@ -58,10 +58,9 @@ func (m *Machine) editKey(k Key) bool {
 	s := m.Screen
 	switch k.Code {
 	case 0:
-		if m.insert {
-			s.insertBlank()
-		}
-		s.Print(string(k.R))
+		m.typeRune(k.R)
+	case KeyKana:
+		m.kana, m.pending = !m.kana, ""
 	case KeyEnter:
 		m.insert = false
 		return true

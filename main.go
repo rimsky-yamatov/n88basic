@@ -59,7 +59,7 @@ var specialKeys = map[ebiten.Key]int{
 	ebiten.KeyInsert: basic.KeyInsert, ebiten.KeyArrowLeft: basic.KeyLeft,
 	ebiten.KeyArrowRight: basic.KeyRight, ebiten.KeyArrowUp: basic.KeyUp,
 	ebiten.KeyArrowDown: basic.KeyDown, ebiten.KeyHome: basic.KeyHome,
-	ebiten.KeyEnd: basic.KeyEnd, ebiten.KeyTab: basic.KeyTab,
+	ebiten.KeyEnd: basic.KeyEnd, ebiten.KeyTab: basic.KeyTab, ebiten.KeyF11: basic.KeyKana,
 	ebiten.KeyF1: basic.KeyF1, ebiten.KeyF2: basic.KeyF1 + 1, ebiten.KeyF3: basic.KeyF1 + 2,
 	ebiten.KeyF4: basic.KeyF1 + 3, ebiten.KeyF5: basic.KeyF1 + 4, ebiten.KeyF6: basic.KeyF1 + 5,
 	ebiten.KeyF7: basic.KeyF1 + 6, ebiten.KeyF8: basic.KeyF1 + 7, ebiten.KeyF9: basic.KeyF1 + 8,
