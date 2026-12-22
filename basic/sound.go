@@ -71,3 +71,15 @@ func (m *Machine) mml(src string) []Note {
 	}
 	return out
 }
+
+func (m *Machine) sound(notes []Note) {
+	if m.host == nil {
+		return
+	}
+	m.host.Play(notes)
+	total := 0.0
+	for _, n := range notes {
+		total += n.Dur
+	}
+	m.sleep(total)
+}
