@@ -12,6 +12,25 @@ type array struct {
 
 func zero(t byte) Value { return Value{T: t} }
 
+func (m *Machine) dim(name string, t byte, bounds []int) *array {
+	size := 1
+	for _, b := range bounds {
+		if b < m.base {
+			fail(9)
+		}
+		size *= b - m.base + 1
+		if size > 1<<20 || size <= 0 {
+			fail(7)
+		}
+	}
+	a := &array{dims: bounds, data: make([]Value, size), base: m.base}
+	for i := range a.data {
+		a.data[i] = zero(t)
+	}
+	m.arrays[name] = a
+	return a
+}
+
 func (m *Machine) clearVars() {
 	m.vars = map[string]*Value{}
 	m.arrays = map[string]*array{}
