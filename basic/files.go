@@ -191,6 +191,8 @@ func (p *parser) closeStmt() {
 	}
 }
 
+func init() { statements["CLOSE"] = (*parser).closeStmt }
+
 func (m *Machine) readProgram(name string) (map[int]string, error) {
 	b, err := os.ReadFile(fileName(name, ".bas"))
 	if errors.Is(err, fs.ErrNotExist) {
