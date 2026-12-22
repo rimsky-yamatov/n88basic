@@ -326,3 +326,5 @@ func (p *parser) resumeStmt() {
 		}
 	})
 }
+
+func init() { statements["RESUME"] = (*parser).resumeStmt }
