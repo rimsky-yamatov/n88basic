@@ -78,6 +78,14 @@ func (p *parser) args(lo, hi int) []expr {
 	return out
 }
 
+// optional parses an expression that may be omitted between commas.
+func (p *parser) optional() expr {
+	if p.atEnd() || p.is(",") {
+		return nil
+	}
+	return p.expression()
+}
+
 func evalOr(e expr, def int) int {
 	if e == nil {
 		return def
