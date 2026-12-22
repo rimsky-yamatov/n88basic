@@ -81,3 +81,15 @@ func lexWord(src string, i int) (token, int) {
 	}
 	return token{k: tWord, s: strings.ToUpper(src[i:j])}, j
 }
+
+// rawData returns the DATA text up to an unquoted colon.
+func rawData(src string, i int) (token, int) {
+	quoted := false
+	j := i
+	for ; j < len(src) && (quoted || src[j] != ':'); j++ {
+		if src[j] == '"' {
+			quoted = !quoted
+		}
+	}
+	return token{k: tRaw, s: src[i:j]}, j
+}
