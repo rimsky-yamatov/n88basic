@@ -49,3 +49,10 @@ func TestDataAndArrays(t *testing.T) {
 	expect(t, "Subscript out of range in 10", "10 dim a(2):a(3)=1", "run")
 	expect(t, " 49", "def fnsq(x)=x*x", "print fnsq(7)")
 }
+
+func TestErrors(t *testing.T) {
+	expect(t, "Syntax error in 10", "10 print (", "run")
+	expect(t, "Division by zero", "print 1/0")
+	expect(t, "Undefined line number in 10", "10 goto 99", "run")
+	expect(t, "caught 11  20", "10 on error goto 100", "20 x=1/0", `30 end`, `100 print "caught";err;erl:resume 30`, "run")
+}
