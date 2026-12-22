@@ -45,6 +45,10 @@ func (p *parser) expect(s string) {
 	}
 }
 
+func (p *parser) atEnd() bool {
+	return p.peek().k == tEOL || p.is(":") || p.is("ELSE") || p.is("'")
+}
+
 // args parses "(a, b, ...)" with between lo and hi arguments.
 func (p *parser) args(lo, hi int) []expr {
 	p.expect("(")
