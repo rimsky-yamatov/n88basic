@@ -311,3 +311,16 @@ func (p *parser) killStmt() {
 }
 
 func init() { statements["KILL"] = (*parser).killStmt }
+
+func (p *parser) renameStmt() {
+	from := p.expression()
+	p.expect("AS")
+	to := p.expression()
+	p.emit(func() {
+		dst := fileName(to().str(), "")
+		if _, err := os.Stat(dst); err == nil {
+			fail(58)
+		}
+		fsFail(os.Rename(fileName(from().str(), ""), dst))
+	})
+}
