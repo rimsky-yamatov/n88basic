@@ -231,3 +231,5 @@ func (p *parser) nextStmt() {
 		}
 	}
 }
+
+func init() { statements["NEXT"] = (*parser).nextStmt }
