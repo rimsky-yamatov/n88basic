@@ -28,28 +28,36 @@ type app struct {
 // Quit implements basic.Host.
 func (a *app) Quit() { close(a.quit) }
 
-// square renders notes as 16 bit stereo square waves.
-func square(notes []basic.Note) []byte {
-	var out []byte
-	for _, n := range notes {
-		count := int(n.Dur * sampleRate)
-		for i := 0; i < count; i++ {
-			v := int16(0)
-			if n.Freq > 0 && i < count*7/8 {
-				v = 3000
-				if math.Mod(float64(i)*n.Freq/sampleRate, 1) >= 0.5 {
-					v = -3000
-				}
+// mix renders voices as square waves into 16 bit stereo.
+func mix(voices [][]basic.Note) []byte {
+	var sum []int
+	for _, notes := range voices {
+		at := 0
+		for _, n := range notes {
+			count := int(n.Dur * sampleRate)
+			for len(sum) < at+count {
+				sum = append(sum, 0)
 			}
-			out = append(out, byte(v), byte(v>>8), byte(v), byte(v>>8))
+			for i := 0; n.Freq > 0 && i < count*7/8; i++ {
+				v := 3000
+				if math.Mod(float64(i)*n.Freq/sampleRate, 1) >= 0.5 {
+					v = -v
+				}
+				sum[at+i] += v
+			}
+			at += count
 		}
+	}
+	out := make([]byte, 0, len(sum)*4)
+	for _, v := range sum {
+		out = append(out, byte(v), byte(v>>8), byte(v), byte(v>>8))
 	}
 	return out
 }
 
 // Play implements basic.Host.
-func (a *app) Play(notes []basic.Note) {
-	a.play = a.audio.NewPlayerFromBytes(square(notes))
+func (a *app) Play(voices [][]basic.Note) {
+	a.play = a.audio.NewPlayerFromBytes(mix(voices))
 	a.play.Play()
 }
 

@@ -41,7 +41,7 @@ type Note struct{ Freq, Dur float64 }
 
 // Host provides what the machine needs from the outside world.
 type Host interface {
-	Play(notes []Note)
+	Play(voices [][]Note)
 	Quit()
 }
 

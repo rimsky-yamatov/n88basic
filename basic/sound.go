@@ -72,25 +72,41 @@ func (m *Machine) mml(src string) []Note {
 	return out
 }
 
-func (m *Machine) sound(notes []Note) {
+// sound plays up to three voices together and waits for the longest one.
+func (m *Machine) sound(voices ...[]Note) {
 	if m.host == nil {
 		return
 	}
-	m.host.Play(notes)
-	total := 0.0
-	for _, n := range notes {
-		total += n.Dur
+	m.host.Play(voices)
+	longest := 0.0
+	for _, notes := range voices {
+		total := 0.0
+		for _, n := range notes {
+			total += n.Dur
+		}
+		longest = max(longest, total)
 	}
-	m.sleep(total)
+	m.sleep(longest)
 }
 
 func (p *parser) playStmt() {
 	m := p.m
-	e := p.expression()
+	parts := []expr{p.expression()}
 	for p.accept(",") {
-		p.expression() // only one voice is played
+		parts = append(parts, p.expression())
 	}
-	p.emit(func() { m.sound(m.mml(e().str())) })
+	if len(parts) > 3 {
+		fail(5)
+	}
+	p.emit(func() {
+		octave, length := m.playOctave, m.noteLen
+		voices := make([][]Note, len(parts))
+		for i, e := range parts {
+			m.playOctave, m.noteLen = octave, length
+			voices[i] = m.mml(e().str())
+		}
+		m.sound(voices...)
+	})
 }
 
 func init() { statements["PLAY"] = (*parser).playStmt }
