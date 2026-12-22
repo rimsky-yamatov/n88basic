@@ -248,3 +248,5 @@ func (p *parser) whileStmt() {
 		}
 	})
 }
+
+func init() { statements["WHILE"] = (*parser).whileStmt }
