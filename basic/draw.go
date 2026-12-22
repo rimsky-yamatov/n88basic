@@ -291,3 +291,5 @@ func (p *parser) rollStmt() {
 		m.draw(func(s *Screen, _ rect) { s.roll(dy, dx) })
 	})
 }
+
+func init() { statements["ROLL"] = (*parser).rollStmt }
