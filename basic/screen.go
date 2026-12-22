@@ -34,3 +34,10 @@ type Screen struct {
 	keys     [10]string
 	cursorOn bool
 }
+
+func (s *Screen) clearRow(y int) {
+	for x := range s.text[y] {
+		s.text[y][x] = cell{color: s.fg}
+	}
+	s.wrap[y] = false
+}
