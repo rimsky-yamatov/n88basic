@@ -86,6 +86,18 @@ func (p *parser) optional() expr {
 	return p.expression()
 }
 
+// list parses up to n comma separated optional expressions.
+func (p *parser) list(n int) []expr {
+	out := make([]expr, n)
+	for i := 0; i < n; i++ {
+		out[i] = p.optional()
+		if !p.accept(",") {
+			break
+		}
+	}
+	return out
+}
+
 func evalOr(e expr, def int) int {
 	if e == nil {
 		return def
