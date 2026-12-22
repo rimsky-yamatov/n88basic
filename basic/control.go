@@ -526,3 +526,5 @@ func (p *parser) defStmt() {
 	f.body = p.expression()
 	p.emit(func() { m.fns[name] = f })
 }
+
+func init() { statements["DEF"] = (*parser).defStmt }
