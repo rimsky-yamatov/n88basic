@@ -125,3 +125,15 @@ func (p *parser) returnStmt() {
 }
 
 func init() { statements["RETURN"] = (*parser).returnStmt }
+
+// branch compiles what follows THEN or ELSE.
+func (p *parser) branch() {
+	if p.peek().k == tNum {
+		p.gotoStmt()
+		if p.accept(":") {
+			p.sequence()
+		}
+		return
+	}
+	p.sequence()
+}
