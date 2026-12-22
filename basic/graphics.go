@@ -1,8 +1,6 @@
 package basic
 
-import (
-	"math"
-)
+import "math"
 
 type rect struct{ x0, y0, x1, y1 int }
 

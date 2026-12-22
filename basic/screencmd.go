@@ -1,8 +1,6 @@
 package basic
 
-import (
-	"fmt"
-)
+import "fmt"
 
 func (p *parser) clsStmt() {
 	m := p.m

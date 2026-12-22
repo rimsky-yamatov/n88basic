@@ -1,8 +1,6 @@
 package basic
 
-import (
-	"strings"
-)
+import "strings"
 
 // expr is a compiled expression.
 type expr func() Value

@@ -1,8 +1,6 @@
 package basic
 
-import (
-	"fmt"
-)
+import "fmt"
 
 // Error is a BASIC runtime or syntax error.
 type Error struct {

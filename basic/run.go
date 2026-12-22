@@ -5,11 +5,9 @@ import (
 	"runtime"
 )
 
-type stopSignal struct{}
-
-type endSignal struct{}
-
-type runSignal struct{ name string }
+type stopSignal struct{}             // STOP or the break key
+type endSignal struct{}              // the program text changed, so execution must end
+type runSignal struct{ name string } // RUN "file"
 
 // step executes instructions until the end, a signal or an error.
 func (m *Machine) step() (signal any) {

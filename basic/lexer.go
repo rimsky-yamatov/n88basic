@@ -1,8 +1,6 @@
 package basic
 
-import (
-	"strings"
-)
+import "strings"
 
 type kind int
 

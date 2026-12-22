@@ -13,13 +13,10 @@ type Value struct {
 	S string
 }
 
-func intVal(n int) Value { return Value{T: '%', N: float64(n)} }
-
+func intVal(n int) Value     { return Value{T: '%', N: float64(n)} }
 func sngVal(n float64) Value { return Value{T: '!', N: n} }
-
 func dblVal(n float64) Value { return Value{T: '#', N: n} }
-
-func strVal(s string) Value { return Value{T: '$', S: s} }
+func strVal(s string) Value  { return Value{T: '$', S: s} }
 
 func boolVal(b bool) Value {
 	if b {
@@ -211,8 +208,7 @@ func parseNumber(s string) (Value, int) {
 	return Value{T: t, N: n}, end
 }
 
-func isDigit(c byte) bool { return c >= '0' && c <= '9' }
-
+func isDigit(c byte) bool  { return c >= '0' && c <= '9' }
 func isLetter(c byte) bool { return c|0x20 >= 'a' && c|0x20 <= 'z' }
 
 func upperByte(c byte) byte {

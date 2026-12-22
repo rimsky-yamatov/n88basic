@@ -3,13 +3,14 @@ package main
 
 import (
 	"flag"
+	"log"
+	"math"
+	"os"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/audio"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/rimsky-yamatov/n88basic/basic"
-	"log"
-	"math"
-	"os"
 )
 
 const sampleRate = 44100

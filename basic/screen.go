@@ -1,8 +1,6 @@
 package basic
 
-import (
-	"sync"
-)
+import "sync"
 
 // ScreenW and ScreenH are the size of the emulated display in dots.
 const (
