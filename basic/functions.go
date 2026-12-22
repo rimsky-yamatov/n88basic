@@ -8,6 +8,9 @@ import (
 	"time"
 )
 
+// functions holds built-ins registered from other files.
+var functions = map[string]func(*parser) expr{}
+
 type userFn struct {
 	params []string
 	body   expr
@@ -292,6 +295,9 @@ func (p *parser) fnCall(name string) expr {
 
 // function compiles a built-in call, or returns nil if name is not a function.
 func (p *parser) function(name string) expr {
+	if f := functions[name]; f != nil {
+		return f(p)
+	}
 	if _, ok := mathFns[name]; ok {
 		return p.mathFunction(name)
 	}
