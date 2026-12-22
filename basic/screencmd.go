@@ -123,3 +123,5 @@ func (p *parser) widthStmt() {
 		s.clearText()
 	})
 }
+
+func init() { statements["WIDTH"] = (*parser).widthStmt }
