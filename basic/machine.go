@@ -2,6 +2,7 @@ package basic
 
 import (
 	"math/rand"
+	"slices"
 	"sync/atomic"
 	"time"
 )
@@ -116,6 +117,15 @@ func (m *Machine) Break() {
 	case m.Keys <- Key{Code: KeyBreak}:
 	default:
 	}
+}
+
+func (m *Machine) lineNumbers() []int {
+	out := make([]int, 0, len(m.prog))
+	for n := range m.prog {
+		out = append(out, n)
+	}
+	slices.Sort(out)
+	return out
 }
 
 // changed invalidates everything that depends on the program text.
