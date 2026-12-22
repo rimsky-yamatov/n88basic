@@ -193,6 +193,8 @@ func (p *parser) paintStmt() {
 	})
 }
 
+func init() { statements["PAINT"] = (*parser).paintStmt }
+
 // picture is a block saved by GET@ and kept on the array.
 type picture struct {
 	w, h int
