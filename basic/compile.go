@@ -61,6 +61,24 @@ func (m *Machine) compileLine(line int, src string) {
 	}
 }
 
+// compile rebuilds the instructions of the stored program.
+func (m *Machine) compile() {
+	if !m.dirty {
+		m.code = m.code[:m.progLen]
+		return
+	}
+	m.code, m.data = nil, nil
+	m.lineAt, m.dataLine = map[int]int{}, map[int]int{}
+	for _, n := range m.lineNumbers() {
+		m.lineAt[n] = len(m.code)
+		m.dataLine[n] = len(m.data)
+		m.compileLine(n, m.prog[n])
+	}
+	m.emitHalt()
+	m.progLen, m.dirty = len(m.code), false
+	m.forStack, m.gosubStack, m.whileStack = nil, nil, nil
+}
+
 func (m *Machine) emitHalt() {
 	m.code = append(m.code, instr{fn: func() { m.pc = len(m.code) }})
 }
