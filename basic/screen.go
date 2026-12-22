@@ -85,3 +85,23 @@ func (s *Screen) putRune(r rune) {
 	}
 	s.cx += w
 }
+
+// Print writes a string at the cursor, handling newlines and wrapping.
+func (s *Screen) Print(str string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, r := range str {
+		switch r {
+		case '\n':
+			s.wrap[s.cy] = false
+			s.newline()
+		case '\r':
+			s.cx = 0
+		case '\a':
+		case '\f':
+			s.clearText()
+		default:
+			s.putRune(r)
+		}
+	}
+}
