@@ -33,3 +33,13 @@ func TestExpressions(t *testing.T) {
 	expect(t, "HELLO WORLD", `a$="HELLO":print a$+" WORLD"`)
 	expect(t, "BC|C|E| 3 | 65 |A|FF", `print mid$("ABCDE",2,2);"|";mid$("ABC",3);"|";right$("ABCDE",1);"|";instr("ABCD","C");"|";asc("A");"|";chr$(65);"|";hex$(255)`)
 }
+
+func TestControlFlow(t *testing.T) {
+	expect(t, " 1  2  3", "10 for i=1 to 3:print i;:next", "run")
+	expect(t, "done", `10 for i=5 to 1:print "bad":next i`, `20 print "done"`, "run")
+	expect(t, " 11  12  21  22", "10 for i=1 to 2:for j=1 to 2", "20 print i*10+j;", "30 next j,i", "run")
+	expect(t, " 8  4  2  1", "10 n=8", "20 while n>0:print n;:n=n\\2:wend", "run")
+	expect(t, "B\nA", "10 gosub 100", `20 print "A":end`, `100 print "B":return`, "run")
+	expect(t, "two", `10 x=2:on x gosub 100,200`, "20 end", `100 print "one":return`, `200 print "two":return`, "run")
+	expect(t, "no\nyes", `10 if 0 then print "yes" else print "no"`, `20 if 1 then 40`, `30 print "bad"`, `40 print "yes"`, "run")
+}
