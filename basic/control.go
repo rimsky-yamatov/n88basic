@@ -67,3 +67,5 @@ func (p *parser) midStmt() {
 		v.S = string(s)
 	})
 }
+
+func init() { statements["LET"] = (*parser).letStmt }
