@@ -199,3 +199,11 @@ func (s *Screen) logicalLine() string {
 	s.cy, s.cx = y, 0
 	return trimRight(line)
 }
+
+func (s *Screen) moveCursor(dx, dy int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := (s.cy+dy)*s.cols + s.cx + dx
+	p = max(0, min(p, (s.top+s.height)*s.cols-1))
+	s.cy, s.cx = p/s.cols, p%s.cols
+}
