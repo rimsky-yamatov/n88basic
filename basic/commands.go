@@ -148,3 +148,5 @@ func (p *parser) autoStmt() {
 		panic(endSignal{})
 	})
 }
+
+func init() { statements["AUTO"] = (*parser).autoStmt }
