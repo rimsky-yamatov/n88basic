@@ -301,3 +301,5 @@ func (p *parser) onStmt() {
 		}
 	})
 }
+
+func init() { statements["ON"] = (*parser).onStmt }
