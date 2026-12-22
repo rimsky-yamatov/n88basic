@@ -133,3 +133,18 @@ func (p *parser) deleteStmt() {
 }
 
 func init() { statements["DELETE"] = (*parser).deleteStmt }
+
+func (p *parser) autoStmt() {
+	m := p.m
+	start, step := 10, 10
+	if n, ok := p.lineRef(); ok {
+		start = n
+	}
+	if p.accept(",") {
+		step = p.lineNumber()
+	}
+	p.emit(func() {
+		m.auto, m.autoStep = start, step
+		panic(endSignal{})
+	})
+}
