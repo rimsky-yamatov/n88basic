@@ -333,3 +333,5 @@ func (p *parser) errorStmt() {
 	e := p.expression()
 	p.emit(func() { fail(e().int()) })
 }
+
+func init() { statements["ERROR"] = (*parser).errorStmt }
