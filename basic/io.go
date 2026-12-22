@@ -113,3 +113,30 @@ func (p *parser) printStmt() {
 func init() { statements["PRINT"] = (*parser).printStmt }
 
 func init() { statements["LPRINT"] = (*parser).printStmt }
+
+func (p *parser) writeStmt() {
+	m := p.m
+	n := p.fileNumber()
+	var items []expr
+	for !p.atEnd() {
+		items = append(items, p.expression())
+		if !p.accept(",") && !p.accept(";") {
+			break
+		}
+	}
+	p.emit(func() {
+		parts := make([]string, len(items))
+		for i, e := range items {
+			if v := e(); v.T == '$' {
+				parts[i] = "\"" + v.S + "\""
+			} else {
+				parts[i] = formatNumber(v)
+			}
+		}
+		w := m.screenWriter()
+		if n != nil {
+			w = m.file(n().int()).writer()
+		}
+		w.write(strings.Join(parts, ",") + "\n")
+	})
+}
