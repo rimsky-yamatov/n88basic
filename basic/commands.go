@@ -55,3 +55,29 @@ func (p *parser) listStmt() {
 func init() { statements["LIST"] = (*parser).listStmt }
 
 func init() { statements["LLIST"] = (*parser).listStmt }
+
+func (p *parser) runStmt() {
+	m := p.m
+	var name expr
+	start := 0
+	if t := p.peek(); t.k == tNum {
+		start = p.lineNumber()
+	} else if !p.atEnd() {
+		name = p.expression()
+		if p.accept(",") {
+			p.expect("R")
+		}
+	}
+	p.emit(func() {
+		if name != nil {
+			panic(runSignal{name().str()})
+		}
+		m.closeAll()
+		m.clearVars()
+		m.onError, m.inHandler, m.contPC, m.whileStack = 0, false, -1, nil
+		m.pc = 0
+		if start > 0 {
+			m.pc = m.target(start)
+		}
+	})
+}
