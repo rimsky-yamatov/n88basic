@@ -2,6 +2,8 @@ package basic
 
 import (
 	"math"
+	"strconv"
+	"strings"
 )
 
 // Value is a BASIC value. T is the type suffix: '%', '!', '#' or '$'.
@@ -92,4 +94,40 @@ func numResult(n float64, t byte) Value {
 		t = '!'
 	}
 	return Value{T: t, N: n}
+}
+
+// formatNumber formats a number without the sign padding added by PRINT.
+func formatNumber(v Value) string {
+	if v.N == 0 {
+		return "0"
+	}
+	digits, exp := 7, "E"
+	if v.T == '#' {
+		digits, exp = 16, "D"
+	}
+	s := strconv.FormatFloat(v.N, 'e', digits-1, 64)
+	mant, es, _ := strings.Cut(s, "e")
+	e, _ := strconv.Atoi(es)
+	if e >= -7 && e < digits {
+		r, _ := strconv.ParseFloat(s, 64)
+		out := strconv.FormatFloat(r, 'f', -1, 64)
+		if strings.HasPrefix(out, "0.") {
+			out = out[1:]
+		} else if strings.HasPrefix(out, "-0.") {
+			out = "-" + out[2:]
+		}
+		return out
+	}
+	if strings.Contains(mant, ".") {
+		mant = strings.TrimRight(strings.TrimRight(mant, "0"), ".")
+	}
+	sg := "+"
+	if e < 0 {
+		sg, e = "-", -e
+	}
+	es = strconv.Itoa(e)
+	if len(es) < 2 {
+		es = "0" + es
+	}
+	return mant + exp + sg + es
 }
