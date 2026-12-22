@@ -166,3 +166,26 @@ func splitInput(s string) []dataItem {
 		s = rest
 	}
 }
+
+// store assigns typed input to the references, reporting success.
+func store(refs []ref, items []dataItem) bool {
+	if len(items) != len(refs) {
+		return false
+	}
+	vals := make([]Value, len(refs))
+	for i, r := range refs {
+		if t := r().T; t == '$' {
+			vals[i] = strVal(items[i].s)
+		} else {
+			n, used := parseNumber(items[i].s)
+			if used != len(items[i].s) {
+				return false
+			}
+			vals[i] = coerce(n, t)
+		}
+	}
+	for i, r := range refs {
+		assign(r, vals[i])
+	}
+	return true
+}
