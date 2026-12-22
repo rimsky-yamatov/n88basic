@@ -92,3 +92,5 @@ func (p *parser) playStmt() {
 	}
 	p.emit(func() { m.sound(m.mml(e().str())) })
 }
+
+func init() { statements["PLAY"] = (*parser).playStmt }
