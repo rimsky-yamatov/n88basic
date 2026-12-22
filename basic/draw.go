@@ -1,5 +1,9 @@
 package basic
 
+import (
+	"math"
+)
+
 type point func() (float64, float64)
 
 // coordinate parses [STEP](x, y), relative to the last point when STEP is given.
@@ -116,6 +120,57 @@ func (p *parser) lineStmt() {
 }
 
 func init() { statements["LINE"] = (*parser).lineStmt }
+
+func (p *parser) circleStmt() {
+	m := p.m
+	center := p.coordinate()
+	p.expect(",")
+	radius := p.expression()
+	var a [4]expr // color, start, end, aspect
+	var fill bool
+	var fillColor expr
+	for i := 0; i < 5 && p.accept(","); i++ {
+		if i == 4 {
+			p.expect("F")
+			fill = true
+			if p.accept(",") {
+				fillColor = p.expression()
+			}
+			break
+		}
+		a[i] = p.optional()
+	}
+	p.emit(func() {
+		x, y := m.device(center)
+		r, c := radius().num(), m.graphicColor(a[0])
+		if m.view.hasWindow {
+			r *= float64(m.view.clip.x1-m.view.clip.x0) / (m.view.wx1 - m.view.wx0)
+		}
+		start, end, aspect := 0.0, 2*math.Pi, float64(m.Screen.gh)/400
+		if a[1] != nil {
+			start = a[1]().num()
+		}
+		if a[2] != nil {
+			end = a[2]().num()
+		}
+		if a[3] != nil {
+			aspect = a[3]().num()
+		}
+		if r < 0 || r > 10000 || aspect < 0 || math.Abs(start) > 2*math.Pi+0.01 || math.Abs(end) > 2*math.Pi+0.01 {
+			fail(5)
+		}
+		inner := c
+		if fillColor != nil {
+			inner = m.graphicColor(fillColor)
+		}
+		m.draw(func(s *Screen, clip rect) {
+			if fill {
+				s.circle(clip, x, y, r, inner, start, end, aspect, true)
+			}
+			s.circle(clip, x, y, r, c, start, end, aspect, false)
+		})
+	})
+}
 
 // picture is a block saved by GET@ and kept on the array.
 type picture struct {
