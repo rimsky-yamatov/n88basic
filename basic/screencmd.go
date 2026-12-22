@@ -105,3 +105,5 @@ func (p *parser) screenStmt() {
 		}
 	})
 }
+
+func init() { statements["SCREEN"] = (*parser).screenStmt }
