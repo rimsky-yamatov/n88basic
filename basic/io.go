@@ -15,6 +15,16 @@ func (m *Machine) screenWriter() writer {
 	}
 }
 
+// fileNumber parses an optional "#n," prefix.
+func (p *parser) fileNumber() expr {
+	if !p.accept("#") {
+		return nil
+	}
+	n := p.expression()
+	p.expect(",")
+	return n
+}
+
 func textWidth(s string) int {
 	n := 0
 	for _, r := range s {
