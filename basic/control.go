@@ -216,3 +216,18 @@ func (m *Machine) nextLoop(v *Value) {
 	}
 	fail(1)
 }
+
+func (p *parser) nextStmt() {
+	m := p.m
+	if p.atEnd() {
+		p.emitMark('N', func() { m.nextLoop(nil) })
+		return
+	}
+	for {
+		r := p.reference()
+		p.emitMark('N', func() { m.nextLoop(r()) })
+		if !p.accept(",") {
+			return
+		}
+	}
+}
