@@ -31,3 +31,7 @@ n88basic [-scale 2] [-run] [プログラム.bas]
 - F1〜F10: ファンクションキー、Shift+Home: 画面消去
 
 命令一覧と実機との違いは [docs/reference.md](docs/reference.md) を参照してください。
+
+## ライセンス表記
+
+内蔵フォントは GNU Unifont のサブセットです(`basic/font/LICENSE.unifont`)。
