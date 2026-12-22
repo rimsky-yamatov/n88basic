@@ -71,3 +71,7 @@ func TestListRenumDelete(t *testing.T) {
 		t.Error(m.prog)
 	}
 }
+
+func TestBreakAndCont(t *testing.T) {
+	expect(t, "Break in 20\nOk\nafter", "10 a=1", "20 stop", `30 print "after"`, "run", "cont")
+}
