@@ -12,6 +12,43 @@ type array struct {
 
 func zero(t byte) Value { return Value{T: t} }
 
+// reference compiles a variable or array element reference.
+func (p *parser) reference() ref {
+	t := p.next()
+	if t.k != tWord || reserved[t.s] {
+		fail(2)
+	}
+	m := p.m
+	name, typ := m.varType(t.s)
+	if !p.is("(") {
+		return func() *Value {
+			v, ok := m.vars[name]
+			if !ok {
+				z := zero(typ)
+				v = &z
+				m.vars[name] = v
+			}
+			return v
+		}
+	}
+	idx := p.args(1, 8)
+	return func() *Value {
+		at := make([]int, len(idx))
+		for i, e := range idx {
+			at[i] = e().int()
+		}
+		a, ok := m.arrays[name]
+		if !ok {
+			bounds := make([]int, len(at))
+			for i := range bounds {
+				bounds[i] = 10
+			}
+			a = m.dim(name, typ, bounds)
+		}
+		return a.element(at)
+	}
+}
+
 func (m *Machine) dim(name string, t byte, bounds []int) *array {
 	size := 1
 	for _, b := range bounds {

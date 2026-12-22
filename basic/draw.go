@@ -2,6 +2,21 @@ package basic
 
 type point func() (float64, float64)
 
+// coordinate parses [STEP](x, y), relative to the last point when STEP is given.
+func (p *parser) coordinate() point {
+	m := p.m
+	step := p.accept("STEP")
+	a := p.args(2, 2)
+	return func() (float64, float64) {
+		x, y := a[0]().num(), a[1]().num()
+		if step {
+			x, y = x+m.lastX, y+m.lastY
+		}
+		m.lastX, m.lastY = x, y
+		return x, y
+	}
+}
+
 func (m *Machine) device(pt point) (int, int) {
 	return m.view.toScreen(pt())
 }
@@ -23,6 +38,23 @@ func (m *Machine) draw(f func(s *Screen, clip rect)) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	f(s, m.view.clip)
+}
+
+func (p *parser) dot(preset bool) {
+	m := p.m
+	pt := p.coordinate()
+	var color expr
+	if p.accept(",") {
+		color = p.expression()
+	}
+	p.emit(func() {
+		x, y := m.device(pt)
+		c := m.graphicColor(color)
+		if preset && color == nil {
+			c = 0
+		}
+		m.draw(func(s *Screen, clip rect) { s.plot(clip, x, y, c) })
+	})
 }
 
 // picture is a block saved by GET@ and kept on the array.

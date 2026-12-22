@@ -45,6 +45,23 @@ func (p *parser) expect(s string) {
 	}
 }
 
+// args parses "(a, b, ...)" with between lo and hi arguments.
+func (p *parser) args(lo, hi int) []expr {
+	p.expect("(")
+	var out []expr
+	for {
+		out = append(out, p.expression())
+		if !p.accept(",") {
+			break
+		}
+	}
+	p.expect(")")
+	if len(out) < lo || len(out) > hi {
+		fail(2)
+	}
+	return out
+}
+
 func evalOr(e expr, def int) int {
 	if e == nil {
 		return def

@@ -144,6 +144,73 @@ func display(v Value) string {
 	return s + " "
 }
 
+// parseNumber reads a leading number as VAL does and reports how many bytes it used.
+func parseNumber(s string) (Value, int) {
+	if len(s) > 1 && s[0] == '&' {
+		base, i := 8, 1
+		switch s[1] {
+		case 'H', 'h':
+			base, i = 16, 2
+		case 'O', 'o':
+			i = 2
+		}
+		j := i
+		for j < len(s) && strings.IndexByte("0123456789ABCDEF"[:base], upperByte(s[j])) >= 0 {
+			j++
+		}
+		n, err := strconv.ParseUint(s[i:j], base, 17)
+		if err != nil {
+			return intVal(0), j
+		}
+		return intVal(int(int16(n))), j
+	}
+	i, mantissa := 0, 0
+	if i < len(s) && (s[i] == '+' || s[i] == '-') {
+		i++
+	}
+	dot := false
+	for i < len(s) && (isDigit(s[i]) || s[i] == '.' && !dot) {
+		if s[i] == '.' {
+			dot = true
+		} else {
+			mantissa++
+		}
+		i++
+	}
+	if mantissa == 0 {
+		return intVal(0), 0
+	}
+	t := byte('!')
+	end := i
+	if i < len(s) && strings.IndexByte("EeDd", s[i]) >= 0 {
+		j := i + 1
+		if j < len(s) && (s[j] == '+' || s[j] == '-') {
+			j++
+		}
+		k := j
+		for k < len(s) && isDigit(s[k]) {
+			k++
+		}
+		if k > j {
+			if upperByte(s[i]) == 'D' {
+				t = '#'
+			}
+			end = k
+		}
+	}
+	n, _ := strconv.ParseFloat(strings.NewReplacer("D", "E", "d", "e").Replace(s[:end]), 64)
+	if mantissa > 7 {
+		t = '#'
+	}
+	if end < len(s) && strings.IndexByte("%!#", s[end]) >= 0 {
+		t = s[end]
+		end++
+	} else if t == '!' && !dot && n == math.Trunc(n) && math.Abs(n) <= 32767 {
+		t = '%'
+	}
+	return Value{T: t, N: n}, end
+}
+
 func isDigit(c byte) bool { return c >= '0' && c <= '9' }
 
 func isLetter(c byte) bool { return c|0x20 >= 'a' && c|0x20 <= 'z' }
