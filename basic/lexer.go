@@ -6,6 +6,15 @@ import (
 
 type kind int
 
+const (
+	tEOL kind = iota
+	tNum
+	tStr
+	tWord // identifier or keyword, upper case
+	tOp
+	tRaw // text of DATA or a comment
+)
+
 type token struct {
 	k   kind
 	s   string
