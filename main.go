@@ -68,4 +68,11 @@ func repeating(k ebiten.Key) bool {
 	return d == 1 || d > 30 && d%3 == 0
 }
 
+func (a *app) send(k basic.Key) {
+	select {
+	case a.m.Keys <- k:
+	default:
+	}
+}
+
 func main() {}
