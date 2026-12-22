@@ -74,3 +74,10 @@ func sign(a int) int {
 	}
 	return 0
 }
+
+func (s *Screen) box(c rect, x0, y0, x1, y1 int, col uint8, style uint16) {
+	s.line(c, x0, y0, x1, y0, col, style)
+	s.line(c, x1, y0, x1, y1, col, style)
+	s.line(c, x1, y1, x0, y1, col, style)
+	s.line(c, x0, y1, x0, y0, col, style)
+}
