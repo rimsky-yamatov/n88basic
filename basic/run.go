@@ -105,3 +105,12 @@ func (m *Machine) execute() {
 		}
 	}
 }
+
+// Direct compiles and runs a line typed without a line number.
+func (m *Machine) Direct(line string) {
+	m.brk.Store(false)
+	m.compile()
+	m.pc = len(m.code)
+	m.compileLine(0, line)
+	m.execute()
+}
