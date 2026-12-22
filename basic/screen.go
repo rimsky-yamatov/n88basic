@@ -151,3 +151,10 @@ func (s *Screen) Locate(x, y int) {
 	s.cx = max(0, min(x, s.cols-1))
 	s.cy = max(0, min(y, rows-1))
 }
+
+func trimRight(s string) string {
+	for len(s) > 0 && s[len(s)-1] == ' ' {
+		s = s[:len(s)-1]
+	}
+	return s
+}
