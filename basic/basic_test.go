@@ -112,3 +112,13 @@ func TestFiles(t *testing.T) {
 		`open "d.txt" for input as #1:input #1,a$,n:close:print a$;n`)
 	expect(t, "10 PRINT 5", "10 print 5", `save "p"`, "new", `load "p"`, "list")
 }
+
+func TestGraphics(t *testing.T) {
+	m, _ := session(t, "screen 3", "line(0,0)-(10,10),2,bf", "circle(100,100),20,4", "paint(100,100),1,4",
+		"dim a%(100):get@(0,0)-(3,3),a%:put@(200,200),a%,pset", `pset(300,300):draw "c6r10"`)
+	for _, c := range []struct{ x, y, want int }{{5, 5, 2}, {100, 100, 1}, {120, 100, 4}, {201, 201, 2}, {305, 300, 6}} {
+		if got := m.Screen.pixel(c.x, c.y); got != c.want {
+			t.Errorf("pixel(%d,%d)=%d want %d", c.x, c.y, got, c.want)
+		}
+	}
+}
