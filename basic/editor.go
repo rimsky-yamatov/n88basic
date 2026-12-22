@@ -125,3 +125,43 @@ func (m *Machine) readLine() string {
 		}
 	}
 }
+
+// Enter handles a line entered in the screen editor.
+func (m *Machine) Enter(line string) {
+	line = strings.TrimLeft(line, " ")
+	if line == "" {
+		m.auto = 0
+		return
+	}
+	if isDigit(line[0]) {
+		n, text, ok := splitLine(line)
+		switch {
+		case !ok:
+			m.message((&Error{Code: 2}).Error())
+		case strings.TrimSpace(text) == "":
+			if _, found := m.prog[n]; !found && m.auto == 0 {
+				m.message((&Error{Code: 8}).Error())
+			}
+			delete(m.prog, n)
+			m.changed()
+		default:
+			m.prog[n] = normalize(text)
+			m.lastLine = n
+			m.changed()
+		}
+		if m.auto > 0 {
+			m.auto = n + m.autoStep
+		}
+		return
+	}
+	m.auto = 0
+	m.Direct(line)
+	if m.auto == 0 {
+		if x, _ := m.Screen.Cursor(); x > 0 && !strings.HasPrefix(strings.ToUpper(line), "EDIT") {
+			m.Screen.Print("\n")
+		}
+		if !strings.HasPrefix(strings.ToUpper(line), "EDIT") {
+			m.Screen.Print("Ok\n")
+		}
+	}
+}
