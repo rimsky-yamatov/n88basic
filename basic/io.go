@@ -74,3 +74,29 @@ func (p *parser) printItem() func(writer) {
 		w.write(s)
 	}
 }
+
+func (p *parser) printTo(out func() writer) {
+	if p.accept("USING") {
+		p.printUsing(out)
+		return
+	}
+	var items []func(writer)
+	newline := true
+	for !p.atEnd() {
+		if p.accept(";") {
+			newline = false
+			continue
+		}
+		newline = !p.is(",")
+		items = append(items, p.printItem())
+	}
+	p.emit(func() {
+		w := out()
+		for _, it := range items {
+			it(w)
+		}
+		if newline {
+			w.write("\n")
+		}
+	})
+}
