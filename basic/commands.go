@@ -2,6 +2,7 @@ package basic
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -220,4 +221,29 @@ func renumberLine(src string, to map[int]int) string {
 		i = j
 	}
 	return out.String()
+}
+
+// Renumber renumbers lines from old onwards, starting at first.
+func (m *Machine) Renumber(first, old, step int) {
+	lines := m.lineNumbers()
+	to := map[int]int{}
+	next := first
+	for _, n := range lines {
+		if n < old {
+			to[n] = n
+			continue
+		}
+		to[n] = next
+		next += step
+	}
+	i, _ := slices.BinarySearch(lines, old)
+	if step < 1 || next-step > 65529 || i > 0 && first <= lines[i-1] {
+		fail(5)
+	}
+	prog := map[int]string{}
+	for _, n := range lines {
+		prog[to[n]] = renumberLine(m.prog[n], to)
+	}
+	m.prog = prog
+	m.changed()
 }
