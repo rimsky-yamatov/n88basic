@@ -39,3 +39,24 @@ func (p *parser) sequence() {
 		}
 	}
 }
+
+// compileLine appends the instructions of one line. A line with a syntax
+// error compiles to an instruction that raises it when reached.
+func (m *Machine) compileLine(line int, src string) {
+	start := len(m.code)
+	defer func() {
+		if r := recover(); r != nil {
+			e, ok := r.(*Error)
+			if !ok {
+				panic(r)
+			}
+			code := e.Code
+			m.code = append(m.code[:start], instr{line: line, fn: func() { fail(code) }})
+		}
+	}()
+	p := &parser{m: m, ts: lex(src), line: line}
+	p.sequence()
+	if p.peek().k != tEOL {
+		fail(2)
+	}
+}
