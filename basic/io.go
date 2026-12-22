@@ -1,5 +1,9 @@
 package basic
 
+import (
+	"strings"
+)
+
 // writer is the destination of PRINT: the screen or a file.
 type writer struct {
 	write  func(string)
@@ -31,4 +35,42 @@ func textWidth(s string) int {
 		n += runeWidth(r)
 	}
 	return n
+}
+
+// printItem returns the action for one PRINT item.
+func (p *parser) printItem() func(writer) {
+	switch {
+	case p.accept(","):
+		return func(w writer) {
+			col := w.column()
+			next := (col/14 + 1) * 14
+			if next+14 > w.width() {
+				w.write("\n")
+				return
+			}
+			w.write(strings.Repeat(" ", next-col))
+		}
+	case p.is("TAB") || p.is("SPC"):
+		tab := p.next().s == "TAB"
+		a := p.args(1, 1)[0]
+		return func(w writer) {
+			n := max(a().int(), 0)
+			if tab {
+				if w.column() > n {
+					w.write("\n")
+				}
+				n -= w.column()
+			}
+			w.write(strings.Repeat(" ", max(n, 0)))
+		}
+	}
+	e := p.expression()
+	return func(w writer) {
+		v := e()
+		s := display(v)
+		if col := w.column(); col > 0 && v.T != '$' && col+textWidth(s)-1 > w.width() {
+			w.write("\n")
+		}
+		w.write(s)
+	}
 }
