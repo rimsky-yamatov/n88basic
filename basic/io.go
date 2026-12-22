@@ -142,3 +142,27 @@ func (p *parser) writeStmt() {
 }
 
 func init() { statements["WRITE"] = (*parser).writeStmt }
+
+// splitInput splits comma separated input, honoring quotes.
+func splitInput(s string) []dataItem {
+	var out []dataItem
+	for {
+		s = strings.TrimLeft(s, " ")
+		if strings.HasPrefix(s, "\"") {
+			item, rest, _ := strings.Cut(s[1:], "\"")
+			out = append(out, dataItem{item, true})
+			_, after, more := strings.Cut(rest, ",")
+			if !more {
+				return out
+			}
+			s = after
+			continue
+		}
+		item, rest, more := strings.Cut(s, ",")
+		out = append(out, dataItem{strings.TrimRight(item, " "), false})
+		if !more {
+			return out
+		}
+		s = rest
+	}
+}
