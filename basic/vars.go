@@ -82,6 +82,11 @@ func (a *array) element(at []int) *Value {
 	return &a.data[off]
 }
 
+func assign(r ref, v Value) {
+	p := r()
+	*p = coerce(v, p.T)
+}
+
 func (m *Machine) clearVars() {
 	m.vars = map[string]*Value{}
 	m.arrays = map[string]*array{}
