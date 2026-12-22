@@ -189,3 +189,17 @@ func store(refs []ref, items []dataItem) bool {
 	}
 	return true
 }
+
+// prompt parses the optional prompt string of INPUT.
+func (p *parser) prompt() (string, bool) {
+	p.accept(";")
+	if p.peek().k != tStr {
+		return "", true
+	}
+	s := p.next().s
+	if p.accept(",") {
+		return s, false
+	}
+	p.expect(";")
+	return s, true
+}
