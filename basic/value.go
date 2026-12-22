@@ -143,3 +143,10 @@ func display(v Value) string {
 	}
 	return s + " "
 }
+
+func upperByte(c byte) byte {
+	if c >= 'a' && c <= 'z' {
+		return c - 32
+	}
+	return c
+}
