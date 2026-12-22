@@ -51,3 +51,5 @@ func (p *parser) listStmt() {
 	lo, hi := p.lineRange()
 	p.emit(func() { m.List(lo, hi) })
 }
+
+func init() { statements["LIST"] = (*parser).listStmt }
