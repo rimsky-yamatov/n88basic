@@ -173,6 +173,8 @@ func (p *parser) openStmt() {
 	p.emit(func() { m.open(name().str(), mode, n().int()) })
 }
 
+func init() { statements["OPEN"] = (*parser).openStmt }
+
 func (m *Machine) readProgram(name string) (map[int]string, error) {
 	b, err := os.ReadFile(fileName(name, ".bas"))
 	if errors.Is(err, fs.ErrNotExist) {
