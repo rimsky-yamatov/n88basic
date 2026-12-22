@@ -9,6 +9,30 @@ var precedence = [][]string{
 	{"+", "-"}, {"MOD"}, {"\\"}, {"*", "/"},
 }
 
+func compare(op string, a, b Value) Value {
+	var c int
+	if a.T == '$' {
+		c = strings.Compare(a.S, b.str())
+	} else if x, y := a.num(), b.num(); x < y {
+		c = -1
+	} else if x > y {
+		c = 1
+	}
+	switch op {
+	case "=":
+		return boolVal(c == 0)
+	case "<>":
+		return boolVal(c != 0)
+	case "<":
+		return boolVal(c < 0)
+	case ">":
+		return boolVal(c > 0)
+	case "<=":
+		return boolVal(c <= 0)
+	}
+	return boolVal(c >= 0)
+}
+
 var reserved = func() map[string]bool {
 	m := map[string]bool{}
 	for _, w := range strings.Fields("AND AUTO BEEP CIRCLE CLEAR CLOSE CLS COLOR CONSOLE CONT DATA DEF DELETE DIM DRAW EDIT ELSE END EQV ERASE ERROR FILES FOR GOSUB GOTO IF IMP INPUT KEY KILL LET LINE LIST LOAD LOCATE MERGE MOD NEW NEXT NOT ON OPEN OPTION OR OUTPUT PAINT PLAY PRESET PRINT PSET PUT GET RANDOMIZE READ REM RENUM RESTORE RESUME RETURN ROLL RUN SAVE SCREEN STEP STOP SWAP SYSTEM THEN TO TROFF TRON VIEW WEND WHILE WIDTH WINDOW XOR") {
