@@ -238,3 +238,17 @@ func (p *parser) getStmt() {
 }
 
 func init() { statements["GET"] = (*parser).getStmt }
+
+func combine(mode string, old, new uint8) uint8 {
+	switch mode {
+	case "PRESET":
+		return 7 ^ new
+	case "XOR":
+		return old ^ new
+	case "OR":
+		return old | new
+	case "AND":
+		return old & new
+	}
+	return new
+}
