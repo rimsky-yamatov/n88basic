@@ -245,3 +245,9 @@ func (s *Screen) insertBlank() {
 	}
 	s.text[s.cy][s.cx] = cell{color: s.fg}
 }
+
+func (s *Screen) setCursorVisible(v bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cursorOn = v
+}
