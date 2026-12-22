@@ -399,3 +399,5 @@ func (p *parser) eraseStmt() {
 		}
 	}
 }
+
+func init() { statements["ERASE"] = (*parser).eraseStmt }
