@@ -68,3 +68,13 @@ func (s *Screen) renderKeys(dst []byte) {
 		}
 	}
 }
+
+func (s *Screen) renderCursor(dst []byte) {
+	sx := 80 / s.cols
+	for y := s.cy*16 + 2; y < s.cy*16+16; y++ {
+		for x := s.cx * 8 * sx; x < (s.cx+1)*8*sx && x < ScreenW; x++ {
+			i := (y*ScreenW + x) * 4
+			dst[i], dst[i+1], dst[i+2] = ^dst[i], ^dst[i+1], ^dst[i+2]
+		}
+	}
+}
