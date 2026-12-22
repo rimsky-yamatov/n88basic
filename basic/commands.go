@@ -81,3 +81,5 @@ func (p *parser) runStmt() {
 		}
 	})
 }
+
+func init() { statements["RUN"] = (*parser).runStmt }
