@@ -1,5 +1,9 @@
 package basic
 
+import (
+	"strings"
+)
+
 type forFrame struct {
 	v           *Value
 	limit, step float64
@@ -401,3 +405,33 @@ func (p *parser) eraseStmt() {
 }
 
 func init() { statements["ERASE"] = (*parser).eraseStmt }
+
+func (p *parser) dataStmt() {
+	t := p.next()
+	s := t.s
+	for {
+		s = strings.TrimLeft(s, " ")
+		var item dataItem
+		if strings.HasPrefix(s, "\"") {
+			end := strings.IndexByte(s[1:], '"')
+			if end < 0 {
+				end = len(s) - 1
+			}
+			item = dataItem{s[1 : end+1], true}
+			s = s[min(end+2, len(s)):]
+		}
+		i := strings.IndexByte(s, ',')
+		rest := s
+		if i >= 0 {
+			rest = s[:i]
+		}
+		if !item.quoted {
+			item.s = strings.TrimSpace(rest)
+		}
+		p.m.data = append(p.m.data, item)
+		if i < 0 {
+			return
+		}
+		s = s[i+1:]
+	}
+}
