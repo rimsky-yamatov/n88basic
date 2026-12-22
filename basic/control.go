@@ -344,3 +344,5 @@ func (p *parser) endStmt() {
 		m.pc = len(m.code)
 	})
 }
+
+func init() { statements["END"] = (*parser).endStmt }
