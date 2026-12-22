@@ -69,3 +69,14 @@ func coerce(v Value, t byte) Value {
 	}
 	return Value{T: t, N: n}
 }
+
+// wider returns the result type of arithmetic between a and b.
+func wider(a, b byte) byte {
+	if a == '#' || b == '#' {
+		return '#'
+	}
+	if a == '%' && b == '%' {
+		return '%'
+	}
+	return '!'
+}
