@@ -302,3 +302,5 @@ func (p *parser) mergeStmt() {
 		panic(endSignal{})
 	})
 }
+
+func init() { statements["MERGE"] = (*parser).mergeStmt }
