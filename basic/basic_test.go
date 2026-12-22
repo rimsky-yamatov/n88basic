@@ -1,6 +1,7 @@
 package basic
 
 import (
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -173,5 +174,14 @@ func TestKana(t *testing.T) {
 	}
 	if got := m.Screen.RowText(0); got != "ｺﾝﾆﾁﾊ ｶﾞｯｺｳ ｶﾝｼﾞ" {
 		t.Error(got)
+	}
+}
+
+func TestPrinterAndSearch(t *testing.T) {
+	t.Chdir(t.TempDir())
+	expect(t, " 2", "dim a(3):a(2)=7:print search(a,7)")
+	session(t, `lprint "x";1`)
+	if b, _ := os.ReadFile("printer.txt"); string(b) != "x 1 \n" {
+		t.Errorf("%q", b)
 	}
 }

@@ -106,6 +106,7 @@ type Machine struct {
 	start             time.Time
 	auto, autoStep    int
 	lastLine          int
+	printColumn       int
 	insert            bool
 	kana              bool
 	pending           string
