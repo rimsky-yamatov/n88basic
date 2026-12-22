@@ -335,3 +335,12 @@ func (p *parser) errorStmt() {
 }
 
 func init() { statements["ERROR"] = (*parser).errorStmt }
+
+func (p *parser) endStmt() {
+	m := p.m
+	p.emit(func() {
+		m.closeAll()
+		m.contPC = m.pc
+		m.pc = len(m.code)
+	})
+}
