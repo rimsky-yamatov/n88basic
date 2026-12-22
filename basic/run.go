@@ -38,3 +38,10 @@ func (m *Machine) step() (signal any) {
 	}
 	return nil
 }
+
+func (m *Machine) currentLine() int {
+	if m.pc > 0 && m.pc <= len(m.code) {
+		return m.code[m.pc-1].line
+	}
+	return 0
+}
